@@ -4,7 +4,7 @@ name: ETF private-source internal release
     inputs:
       build_number:
         description: Unique Apple build number above latest assigned (minimum 39)
-        required: 'true'
+        required: true
         default: '39'
 permissions:
   contents: read
@@ -14,7 +14,7 @@ concurrency:
 jobs:
   archive-and-upload:
     runs-on: macos-26
-    timeout-minutes: '60'
+    timeout-minutes: 60
     env:
       CI: '1'
       EAS_BUILD_PROFILE: testflight
