@@ -78,3 +78,15 @@ Run **Actions → TestFlight → Run workflow** and enter a build number higher 
 3. Run `flutter build ipa --release --build-name 1.0.0 --build-number 1` with the distribution profile installed, or run the TestFlight workflow.
 4. Inspect the archive with Xcode Organizer and validate it with App Store Connect.
 5. Complete App Store Connect metadata, screenshots, age rating, content rights, category, support/privacy URLs, and the privacy questionnaire. Based on the current source, the app collects no data and does not track users; re-review this answer whenever dependencies or features change.
+
+## Verified TestFlight deployment — 2026-11-28
+
+- App Store Connect name verified: **Merge Routes** (existing app 6811016385).
+- Release source: `2dfdd54`, pushed to main.
+- macOS workflow: https://github.com/oc-create-deploy/2048/actions/runs/46119730835 — success (format/analyze/tests, signing, archive/export and upload).
+- Version **1.1.0**, build **3**, build ID `4e8d1344-61a2-41f1-8374-ec9f9bc1dc82`.
+- Apple processing: `VALID`; encryption declaration false; internal state `READY_FOR_BETA_TESTING`.
+- Existing internal group `inn` confirmed to contain build 3; existing tester membership verified (prior tester state INSTALLED). New build installation not observed.
+- External state `READY_FOR_BETA_SUBMISSION`: not submitted for external beta review or App Store review.
+- TestFlight beta notes describe the controls, scope and retained early icon/launch artwork.
+- Local bulky validation artifacts from the earlier web run removed after result inspection; retain this compact record.
