@@ -46,3 +46,5 @@ No Apple upload or resubmission performed. Native iPhone/device QA, new release 
 - Native complex hints use a compute isolate, discarding stale results if the board/level changes. Cached wall sets reduce search overhead. Web compute retains Flutter's main-thread fallback; native off-thread behavior is not a web claim.
 - Campaign revision 2 resets only an old in-progress redesigned level; unlock count and saves on unchanged levels are preserved. New-revision saves resume normally. Migration tested.
 - Analyzer clean and 14 tests passed, including every solution, difficulty invariants, migration, background isolate transfer and three phone layouts. Human difficulty/fun and physical-iPhone performance still require tester feedback.
+
+Build 5 host release web build passed; disposable local build outputs and completed earlier UI screenshots removed after result inspection.

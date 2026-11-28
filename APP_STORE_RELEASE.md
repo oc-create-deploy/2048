@@ -102,3 +102,12 @@ Run **Actions → TestFlight → Run workflow** and enter a build number higher 
 - App Store draft and TestFlight English descriptions updated; build-specific beta notes updated. No external beta review or App Store submission.
 - Analyzer clean; 12 tests passed. Final layout-only follow-up: all four widget tests passed at 320×568 / 390×844 / 430×932. macOS CI reran the complete checks successfully.
 - Release web build passed. Three phone-size browser renders inspected with no page errors; compact-phone controls fit. Actual UI preview delivered; local bulky validation/build outputs removed after inspection.
+
+## Verified TestFlight build 5 — 2026-11-28
+
+- Release source `1915916`; https://github.com/oc-create-deploy/2048/actions/runs/46123636154 — success.
+- Version 1.1.0 (5), build ID `cc9c8d4f-5abf-4c6d-80bb-1e81f5a69cff`; VALID, IN_BETA_TESTING, present in existing internal group with one tester. New installation not observed.
+- Redesigned 24 later puzzles: four/five starting tiles, branching side pockets, mixed-value chains, 3–4 merges, optimal budgets +1/+2. All 36 solutions replayed successfully.
+- Native complex hints run in an isolate; old in-progress redesigned board restarts, unlocked progress retained. First 12 layouts and tutorial saves unchanged.
+- Analyzer, 14 tests and release web build passed; macOS source validation, signed archive/export and upload passed. Beta notes updated; no external review or App Store submission.
+- Local disposable validation/build outputs cleaned after inspection; compact results retained here and in MERGE_ROUTES.md.
