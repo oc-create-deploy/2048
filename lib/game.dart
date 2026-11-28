@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'routes_model.dart';
 
@@ -18,6 +19,7 @@ class _GameState extends State<Game> {
   late RouteState board;
   final history = <RouteState>[];
   int? selected, hinted;
+  bool hintBusy = false;
   String message = 'Tap a tile, then a clear cell in its row or column.';
   RouteLevel get level => routeLevels[index];
   @override
@@ -29,9 +31,17 @@ class _GameState extends State<Game> {
         .clamp(0, unlocked);
     board = RouteState(Map.of(level.tiles), 0);
     final saved = widget.progress?.get('board');
-    if (saved is Map) {
-      board = RouteState(saved.map((k, v) => MapEntry(k as int, v as int)),
-          widget.progress?.get('moves', defaultValue: 0) as int);
+    final revision =
+        widget.progress?.get('campaignRevision', defaultValue: 1) as int? ?? 1;
+    board = restoreRouteState(
+        index,
+        saved is Map ? saved.map((k, v) => MapEntry(k as int, v as int)) : null,
+        widget.progress?.get('moves', defaultValue: 0) as int? ?? 0,
+        revision);
+    if (saved is Map && index >= 12 && revision < campaignRevision) {
+      message =
+          'This route has been redesigned. Your unlocked levels are preserved.';
+      save();
     }
   }
 
@@ -40,7 +50,8 @@ class _GameState extends State<Game> {
       'unlocked': unlocked,
       'level': index,
       'board': board.tiles,
-      'moves': board.moves
+      'moves': board.moves,
+      'campaignRevision': campaignRevision
     });
   }
 
@@ -83,9 +94,27 @@ class _GameState extends State<Game> {
     save();
   }
 
-  void hint() {
-    final path = solveRoute(level, board);
+  Future<void> hint() async {
+    if (hintBusy) return;
+    final snapshot = board;
+    final snapshotIndex = index;
     setState(() {
+      hintBusy = true;
+      message = 'Finding the shortest route…';
+    });
+    final path = level.tiles.length > 3
+        ? await compute(_solveHint, (level, snapshot))
+        : solveRoute(level, snapshot);
+    if (!mounted) return;
+    if (snapshotIndex != index || !identical(snapshot, board)) {
+      setState(() {
+        hintBusy = false;
+      });
+      return;
+    }
+
+    setState(() {
+      hintBusy = false;
       if (path == null || path.isEmpty) {
         message = 'No route remains. Undo or restart to try another path.';
       } else {
@@ -272,7 +301,7 @@ class _GameState extends State<Game> {
                                 'Restart', Icons.refresh, () => load(index)),
                             const SizedBox(width: 12),
                             control('Hint', Icons.lightbulb_outline,
-                                board.won(level) ? null : hint),
+                                board.won(level) || hintBusy ? null : hint),
                           ]),
                           if (board.won(level))
                             Padding(
@@ -553,3 +582,6 @@ class _ArrowPainter extends CustomPainter {
   bool shouldRepaint(covariant _ArrowPainter old) =>
       old.from != from || old.to != to;
 }
+
+List<(int, int)>? _solveHint((RouteLevel, RouteState) request) =>
+    solveRoute(request.$1, request.$2);

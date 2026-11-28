@@ -37,3 +37,12 @@ No Apple upload or resubmission performed. Native iPhone/device QA, new release 
 - Original code-native SVG route/flag icon exported as opaque RGB PNGs for iOS/Android/web.
 - STORE_DESCRIPTION.md holds the new description; English App Store draft and TestFlight description updated by API, without review submission.
 - Analyzer clean; 12 tests passed, including all-level solution replay and 320×568 / 390×844 / 430×932 layout checks.
+
+## Build 5 complexity revision — 2026-11-28
+
+- First 12 tutorial/progression layouts unchanged; levels 13–36 redesigned with side pockets and branching routing choices.
+- Levels 13–28 use four 8 tiles (three merges); 29–32 use 4,4,8,16 (ordered merge chains); 33–36 use 4,4,8,8,8 (four merges). All total 32, with no random spawns.
+- Levels 13–20 permit two spare moves over an exact shortest solution; 21–36 permit one. These limits are verified by full solver replay, not guessed.
+- Native complex hints use a compute isolate, discarding stale results if the board/level changes. Cached wall sets reduce search overhead. Web compute retains Flutter's main-thread fallback; native off-thread behavior is not a web claim.
+- Campaign revision 2 resets only an old in-progress redesigned level; unlock count and saves on unchanged levels are preserved. New-revision saves resume normally. Migration tested.
+- Analyzer clean and 14 tests passed, including every solution, difficulty invariants, migration, background isolate transfer and three phone layouts. Human difficulty/fun and physical-iPhone performance still require tester feedback.
