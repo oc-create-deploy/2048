@@ -5,7 +5,7 @@ name: ETF private-source internal release
       build_number:
         description: Unique Apple build number above latest assigned (minimum 39)
         required: true
-        default: '40'
+        default: '41'
 permissions:
   contents: read
 concurrency:
@@ -30,7 +30,7 @@ jobs:
       uses: actions/checkout@v4
       with:
         repository: oc-create-deploy/etf-radar
-        ref: b689df4683ed086ac06c0476c48b70af5ff9ae1a
+        ref: f3515164514c3c9281bad99c2fcc1a81cbf97f85
         ssh-key: ${{ secrets.ETF_REPO_DEPLOY_KEY }}
         persist-credentials: false
         path: app
