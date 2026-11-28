@@ -125,10 +125,16 @@ class _GameState extends State<Game> {
         body: SafeArea(child: LayoutBuilder(builder: (context, viewport) {
           final width = math.min(480.0, viewport.maxWidth);
           final boardWidth = math.min(
-              width - 24, math.max(260.0, (viewport.maxHeight - 246) / 1.2));
+              width - 24,
+              math.max(
+                  260.0,
+                  (viewport.maxHeight -
+                          (viewport.maxHeight < 650 ? 266 : 246)) /
+                      1.2));
           final gridWidth = boardWidth - 18;
           final gridHeight = ((gridWidth - 32) / 5) * 6 + 40;
-          return Center(
+          return Align(
+              alignment: Alignment.topCenter,
               child: SizedBox(
                   width: width,
                   child: SingleChildScrollView(
@@ -164,9 +170,20 @@ class _GameState extends State<Game> {
                                         height: 40,
                                         decoration: frame(),
                                         child: Center(
-                                            child: label(
-                                                'Level ${index + 1}  ⌄',
-                                                22))))),
+                                            child: Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment.center,
+                                                children: [
+                                              Flexible(
+                                                  child: label(
+                                                      'Level ${index + 1}',
+                                                      22)),
+                                              const SizedBox(width: 5),
+                                              const Icon(
+                                                  Icons.keyboard_arrow_down,
+                                                  size: 22,
+                                                  color: ice)
+                                            ]))))),
                             const SizedBox(width: 12),
                             Expanded(
                                 child: Container(
