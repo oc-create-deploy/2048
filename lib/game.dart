@@ -1,184 +1,532 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_swipe_detector/flutter_swipe_detector.dart';
+import 'package:hive/hive.dart';
+import 'routes_model.dart';
 
-import 'components/button.dart';
-import 'components/empy_board.dart';
-import 'components/score_board.dart';
-import 'components/tile_board.dart';
-import 'const/colors.dart';
-import 'managers/board.dart';
+const aqua = Color(0xff63f9ed);
+const ice = Color(0xffc9eff9);
 
-class Game extends ConsumerStatefulWidget {
-  const Game({super.key});
-
+class Game extends StatefulWidget {
+  final Box<dynamic>? progress;
+  const Game({super.key, this.progress});
   @override
-  ConsumerState<ConsumerStatefulWidget> createState() => _GameState();
+  State<Game> createState() => _GameState();
 }
 
-class _GameState extends ConsumerState<Game>
-    with TickerProviderStateMixin, WidgetsBindingObserver {
-  //The contoller used to move the the tiles
-  late final AnimationController _moveController = AnimationController(
-    duration: const Duration(milliseconds: 100),
-    vsync: this,
-  )..addStatusListener((status) {
-      //When the movement finishes merge the tiles and start the scale animation which gives the pop effect.
-      if (status == AnimationStatus.completed) {
-        ref.read(boardManager.notifier).merge();
-        _scaleController.forward(from: 0.0);
-      }
-    });
-
-  //The curve animation for the move animation controller.
-  late final CurvedAnimation _moveAnimation = CurvedAnimation(
-    parent: _moveController,
-    curve: Curves.easeInOut,
-  );
-
-  //The contoller used to show a popup effect when the tiles get merged
-  late final AnimationController _scaleController = AnimationController(
-    duration: const Duration(milliseconds: 200),
-    vsync: this,
-  )..addStatusListener((status) {
-      //When the scale animation finishes end the round and if there is a queued movement start the move controller again for the next direction.
-      if (status == AnimationStatus.completed) {
-        if (ref.read(boardManager.notifier).endRound()) {
-          _moveController.forward(from: 0.0);
-        }
-      }
-    });
-
-  //The curve animation for the scale animation controller.
-  late final CurvedAnimation _scaleAnimation = CurvedAnimation(
-    parent: _scaleController,
-    curve: Curves.easeInOut,
-  );
-
+class _GameState extends State<Game> {
+  int index = 0, unlocked = 0;
+  late RouteState board;
+  final history = <RouteState>[];
+  int? selected, hinted;
+  String message = 'Tap a tile, then a clear cell in its row or column.';
+  RouteLevel get level => routeLevels[index];
   @override
   void initState() {
-    //Add an Observer for the Lifecycles of the App
-    WidgetsBinding.instance.addObserver(this);
     super.initState();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return KeyboardListener(
-      autofocus: true,
-      focusNode: FocusNode(),
-      onKeyEvent: (KeyEvent event) {
-        //Move the tile with the arrows on the keyboard on Desktop
-        if (ref.read(boardManager.notifier).onKey(event)) {
-          _moveController.forward(from: 0.0);
-        }
-      },
-      child: SwipeDetector(
-        onSwipe: (direction, offset) {
-          if (ref.read(boardManager.notifier).move(direction)) {
-            _moveController.forward(from: 0.0);
-          }
-        },
-        child: Scaffold(
-          backgroundColor: backgroundColor,
-          body: SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) => SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              '2048',
-                              style: TextStyle(
-                                  color: textColor,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 52.0),
-                            ),
-                            Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              crossAxisAlignment: CrossAxisAlignment.end,
-                              children: [
-                                const ScoreBoard(),
-                                const SizedBox(
-                                  height: 32.0,
-                                ),
-                                Row(
-                                  children: [
-                                    ButtonWidget(
-                                      icon: Icons.undo,
-                                      onPressed: () {
-                                        //Undo the round.
-                                        ref.read(boardManager.notifier).undo();
-                                      },
-                                    ),
-                                    const SizedBox(
-                                      width: 16.0,
-                                    ),
-                                    ButtonWidget(
-                                      icon: Icons.refresh,
-                                      onPressed: () {
-                                        //Restart the game
-                                        ref
-                                            .read(boardManager.notifier)
-                                            .newGame();
-                                      },
-                                    )
-                                  ],
-                                )
-                              ],
-                            )
-                          ],
-                        ),
-                      ),
-                      const SizedBox(
-                        height: 32.0,
-                      ),
-                      Stack(
-                        children: [
-                          const EmptyBoardWidget(),
-                          TileBoardWidget(
-                              moveAnimation: _moveAnimation,
-                              scaleAnimation: _scaleAnimation)
-                        ],
-                      )
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    //Save current state when the app becomes inactive
-    if (state == AppLifecycleState.inactive) {
-      ref.read(boardManager.notifier).save();
+    unlocked = (widget.progress?.get('unlocked', defaultValue: 0) as int? ?? 0)
+        .clamp(0, routeLevels.length - 1);
+    index = (widget.progress?.get('level', defaultValue: 0) as int? ?? 0)
+        .clamp(0, unlocked);
+    board = RouteState(Map.of(level.tiles), 0);
+    final saved = widget.progress?.get('board');
+    if (saved is Map) {
+      board = RouteState(saved.map((k, v) => MapEntry(k as int, v as int)),
+          widget.progress?.get('moves', defaultValue: 0) as int);
     }
-    super.didChangeAppLifecycleState(state);
+  }
+
+  void save() {
+    widget.progress?.putAll({
+      'unlocked': unlocked,
+      'level': index,
+      'board': board.tiles,
+      'moves': board.moves
+    });
+  }
+
+  void load(int n) {
+    setState(() {
+      index = n;
+      board = RouteState(Map.of(level.tiles), 0);
+      history.clear();
+      selected = null;
+      hinted = null;
+      message = 'Tap a tile, then a clear cell in its row or column.';
+    });
+    save();
+  }
+
+  void tap(int p) {
+    if (board.won(level) || board.moves >= level.budget) return;
+    final next = selected == null ? null : board.move(level, selected!, p);
+    setState(() {
+      hinted = null;
+      if (next != null) {
+        history.add(board);
+        board = next;
+        selected = null;
+        message = board.gateOpen
+            ? 'Gate unlocked. Guide 32 to the exit.'
+            : 'Merge matching tiles. Every slide costs one move.';
+        if (board.won(level)) {
+          unlocked =
+              math.max(unlocked, math.min(index + 1, routeLevels.length - 1));
+          message = 'Route complete!';
+        }
+      } else if (board.tiles.containsKey(p)) {
+        selected = p;
+        message = 'Choose a clear destination, or an equal tile to merge.';
+      } else {
+        message = 'Path blocked. Use a straight, clear route.';
+      }
+    });
+    save();
+  }
+
+  void hint() {
+    final path = solveRoute(level, board);
+    setState(() {
+      if (path == null || path.isEmpty) {
+        message = 'No route remains. Undo or restart to try another path.';
+      } else {
+        selected = path.first.$1;
+        hinted = path.first.$2;
+        message =
+            'Slide the glowing tile to the arrow. ${path.length} moves to the exit.';
+      }
+    });
+  }
+
+  Widget label(String s, double size, {Color color = ice}) => FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Text(s,
+          maxLines: 1,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+              height: 1.0,
+              fontFamily: 'Georgia',
+              fontFamilyFallback: const ['serif'],
+              fontSize: size,
+              fontWeight: FontWeight.bold,
+              color: color)));
+  BoxDecoration frame({bool glow = false}) => BoxDecoration(
+      borderRadius: BorderRadius.circular(18),
+      gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xff064054), Color(0xff001620)]),
+      border:
+          Border.all(color: glow ? aqua : const Color(0xff398caa), width: 1.5),
+      boxShadow: glow
+          ? [const BoxShadow(color: Color(0x8845fff0), blurRadius: 14)]
+          : []);
+  @override
+  Widget build(BuildContext context) => Scaffold(
+      body: SafeArea(
+          child: LayoutBuilder(
+              builder: (context, constraints) => Center(
+                  child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                          maxWidth: math.min(
+                              480,
+                              math.max(280,
+                                  (constraints.maxHeight - 480) * 5 / 6 + 40))),
+                      child: SingleChildScrollView(
+                          child: Padding(
+                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+                              child: Column(children: [
+                                SizedBox(
+                                    height: 80,
+                                    child:
+                                        Stack(fit: StackFit.expand, children: [
+                                      CustomPaint(painter: _ForestPainter()),
+                                      Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            label('ROUTES', 38),
+                                            const SizedBox(height: 8),
+                                            const Row(
+                                                mainAxisAlignment:
+                                                    MainAxisAlignment
+                                                        .spaceAround,
+                                                children: [
+                                                  Icon(Icons.location_on,
+                                                      color: aqua),
+                                                  SizedBox(width: 150),
+                                                  Icon(Icons.flag, color: aqua)
+                                                ])
+                                          ])
+                                    ])),
+                                Row(children: [
+                                  Expanded(
+                                      child: InkWell(
+                                          onTap: chooseLevel,
+                                          child: Container(
+                                              padding:
+                                                  const EdgeInsets.symmetric(
+                                                      vertical: 10),
+                                              decoration: frame(),
+                                              child: label(
+                                                  'Level ${index + 1}  ⌄',
+                                                  23)))),
+                                  const SizedBox(width: 22),
+                                  Expanded(
+                                      child: Container(
+                                          padding: const EdgeInsets.symmetric(
+                                              vertical: 10),
+                                          decoration: frame(),
+                                          child: label(
+                                              'Moves  ${level.budget - board.moves}',
+                                              23)))
+                                ]),
+                                const SizedBox(height: 20),
+                                Container(
+                                    padding: const EdgeInsets.all(10),
+                                    decoration: frame(),
+                                    child: AspectRatio(
+                                        aspectRatio: 5 / 6,
+                                        child: LayoutBuilder(
+                                            builder: (context, box) =>
+                                                Stack(children: [
+                                                  GridView.builder(
+                                                      physics:
+                                                          const NeverScrollableScrollPhysics(),
+                                                      padding: EdgeInsets.zero,
+                                                      itemCount: 30,
+                                                      gridDelegate:
+                                                          const SliverGridDelegateWithFixedCrossAxisCount(
+                                                              crossAxisCount: 5,
+                                                              crossAxisSpacing:
+                                                                  8,
+                                                              mainAxisSpacing:
+                                                                  8),
+                                                      itemBuilder:
+                                                          (context, p) =>
+                                                              cell(p)),
+                                                  if (selected != null &&
+                                                      hinted != null)
+                                                    IgnorePointer(
+                                                        child: CustomPaint(
+                                                            size: Size(
+                                                                box.maxWidth,
+                                                                box.maxHeight),
+                                                            painter:
+                                                                _ArrowPainter(
+                                                                    selected!,
+                                                                    hinted!))),
+                                                ])))),
+                                const SizedBox(height: 18),
+                                Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 12, horizontal: 4),
+                                    decoration: frame(),
+                                    child: label(
+                                        'Merge a 32. Reach the exit.', 22)),
+                                const SizedBox(height: 10),
+                                SizedBox(
+                                    height: 32,
+                                    child: Center(
+                                        child: Text(message,
+                                            textAlign: TextAlign.center,
+                                            style: const TextStyle(
+                                                color: ice,
+                                                fontSize: 13,
+                                                height: 1.3)))),
+                                const SizedBox(height: 10),
+                                Row(children: [
+                                  control(
+                                      'Undo',
+                                      Icons.undo,
+                                      history.isEmpty
+                                          ? null
+                                          : () {
+                                              setState(() {
+                                                board = history.removeLast();
+                                                selected = null;
+                                                hinted = null;
+                                                message = 'Move undone.';
+                                              });
+                                              save();
+                                            }),
+                                  const SizedBox(width: 14),
+                                  control('Restart', Icons.refresh,
+                                      () => load(index)),
+                                  const SizedBox(width: 14),
+                                  control('Hint', Icons.lightbulb_outline,
+                                      board.won(level) ? null : hint)
+                                ]),
+                                if (board.won(level))
+                                  Padding(
+                                      padding: const EdgeInsets.only(top: 18),
+                                      child: FilledButton(
+                                          onPressed: () =>
+                                              index + 1 < routeLevels.length
+                                                  ? load(index + 1)
+                                                  : chooseLevel(),
+                                          child: Text(index + 1 <
+                                                  routeLevels.length
+                                              ? 'Route complete · Next level'
+                                              : 'Campaign complete · Choose a route'))),
+                                if (!board.won(level) &&
+                                    board.moves >= level.budget)
+                                  Padding(
+                                      padding: const EdgeInsets.only(top: 12),
+                                      child: label(
+                                          'Out of moves. Undo or restart.',
+                                          18)),
+                                TextButton(
+                                    onPressed: help,
+                                    child: const Text('How to play',
+                                        style: TextStyle(color: ice))),
+                              ]))))))));
+  Widget control(String title, IconData icon, VoidCallback? action) => Expanded(
+      child: Semantics(
+          button: true,
+          label: title,
+          child: Opacity(
+              opacity: action == null ? 0.4 : 1.0,
+              child: InkWell(
+                  onTap: action,
+                  borderRadius: BorderRadius.circular(18),
+                  child: Container(
+                      height: 74,
+                      decoration: frame(),
+                      child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(icon,
+                                size: 32,
+                                color: title == 'Hint'
+                                    ? const Color(0xffffdf65)
+                                    : ice),
+                            label(title, 20)
+                          ]))))));
+  Widget cell(int p) {
+    final wall = level.walls.contains(p),
+        gate = p == level.gate && !board.gateOpen,
+        exit = p == level.exit,
+        active = p == selected,
+        value = board.tiles[p];
+    final legal = selected != null && board.move(level, selected!, p) != null;
+    return Semantics(
+        button: !wall,
+        label: wall
+            ? 'Stone wall'
+            : gate
+                ? 'Locked gate'
+                : exit
+                    ? 'Exit 32'
+                    : value != null
+                        ? 'Tile $value'
+                        : 'Empty cell',
+        child: GestureDetector(
+            onTap: () => tap(p),
+            child: AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(9),
+                    gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: wall
+                            ? [const Color(0xff67777d), const Color(0xff273c43)]
+                            : active || exit
+                                ? [
+                                    const Color(0xff096d79),
+                                    const Color(0xff00343e)
+                                  ]
+                                : value != null
+                                    ? [
+                                        const Color(0xffd3f2ff),
+                                        const Color(0xff75b6cd)
+                                      ]
+                                    : [
+                                        const Color(0xff042b3c),
+                                        const Color(0xff001b29)
+                                      ]),
+                    border: Border.all(
+                        color: active || exit
+                            ? aqua
+                            : value != null
+                                ? ice
+                                : legal
+                                    ? const Color(0xff3eb2ad)
+                                    : const Color(0xff306680),
+                        width: active ? 2.5 : 1),
+                    boxShadow: active || exit
+                        ? [
+                            const BoxShadow(
+                                color: Color(0x9942fff0), blurRadius: 10)
+                          ]
+                        : []),
+                child: wall
+                    ? CustomPaint(painter: _StonePainter(p))
+                    : gate
+                        ? const Icon(Icons.lock,
+                            color: Color(0xffffc456), size: 28)
+                        : Center(
+                            child: exit
+                                ? Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                        label('32', 27, color: aqua),
+                                        label('EXIT', 11, color: aqua)
+                                      ])
+                                : value != null
+                                    ? label('$value', 30,
+                                        color: active
+                                            ? ice
+                                            : const Color(0xff002a39))
+                                    : legal
+                                        ? const Icon(Icons.circle,
+                                            size: 7, color: Color(0xff3a8a94))
+                                        : null))));
+  }
+
+  void chooseLevel() {
+    showModalBottomSheet<void>(
+        context: context,
+        backgroundColor: const Color(0xff002633),
+        builder: (context) => SafeArea(
+            child: Padding(
+                padding: const EdgeInsets.all(24),
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  label('Choose your route', 26),
+                  const SizedBox(height: 16),
+                  Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: List.generate(
+                          routeLevels.length,
+                          (n) => SizedBox(
+                              width: 64,
+                              height: 54,
+                              child: OutlinedButton(
+                                  onPressed: n <= unlocked
+                                      ? () {
+                                          Navigator.pop(context);
+                                          load(n);
+                                        }
+                                      : null,
+                                  child: Text(
+                                      n <= unlocked ? '${n + 1}' : '🔒')))))
+                ]))));
+  }
+
+  void help() {
+    showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+                title: const Text('Find your route'),
+                content: const Text(
+                    'Tap one tile, then a destination in the same row or column. You can slide any distance along a clear path.\n\nEqual tiles merge. No new tiles spawn. Stone walls block the route. Gates open once you create 32. Only a 32 tile can enter the exit.\n\nReach the exit before the move budget runs out. Undo is unlimited. Hints highlight the next step of a shortest remaining solution.'),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(context),
+                      child: const Text('Let’s go'))
+                ]));
+  }
+}
+
+class _ForestPainter extends CustomPainter {
+  @override
+  void paint(Canvas c, Size s) {
+    for (var layer = 0; layer < 3; layer++) {
+      final p = Path()..moveTo(0, s.height);
+      for (var x = 0.0; x <= s.width; x += s.width / 12) {
+        p.lineTo(x, 25 + layer * 16 + math.sin(x * .037 + layer * 2) * 17);
+      }
+      p.lineTo(s.width, s.height);
+      p.close();
+      c.drawPath(
+          p,
+          Paint()
+            ..color = [
+              const Color(0xff07506c),
+              const Color(0xff023449),
+              const Color(0xff002635)
+            ][layer]);
+    }
+    final tree = Paint()..color = const Color(0xff001821);
+    for (final x in [8.0, 25.0, 43.0, s.width - 12, s.width - 32]) {
+      for (var j = 0; j < 3; j++) {
+        final y = 35.0 + j * 13;
+        c.drawPath(
+            Path()
+              ..moveTo(x, y)
+              ..lineTo(x - 12 - j * 2, y + 25)
+              ..lineTo(x + 12 + j * 2, y + 25)
+              ..close(),
+            tree);
+      }
+    }
+    final route = Path()
+      ..moveTo(40, 96)
+      ..lineTo(85, 102)
+      ..lineTo(126, 88)
+      ..lineTo(173, 96)
+      ..lineTo(220, 86)
+      ..lineTo(s.width - 40, 97);
+    c.drawPath(
+        route,
+        Paint()
+          ..color = aqua
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2);
   }
 
   @override
-  void dispose() {
-    //Remove the Observer for the Lifecycles of the App
-    WidgetsBinding.instance.removeObserver(this);
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
 
-    //Dispose the animations.
-    _moveAnimation.dispose();
-    _scaleAnimation.dispose();
-    _moveController.dispose();
-    _scaleController.dispose();
-    super.dispose();
+class _StonePainter extends CustomPainter {
+  final int seed;
+  _StonePainter(this.seed);
+  @override
+  void paint(Canvas c, Size s) {
+    final paint = Paint()
+      ..color = const Color(0xff26363b)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2;
+    for (var row = 0; row < 3; row++) {
+      final y = s.height * row / 3;
+      c.drawLine(Offset(0, y), Offset(s.width, y + 3), paint);
+      final x = s.width * (row.isEven ? 0.38 : 0.66);
+      c.drawLine(Offset(x, y), Offset(x - 3, y + s.height / 3), paint);
+    }
+    final moss = Paint()..color = const Color(0xff5c8062);
+    c.drawOval(Rect.fromLTWH(s.width * .15, s.height * .7, 9, 4), moss);
+    c.drawOval(Rect.fromLTWH(s.width * .7, s.height * .28, 6, 3), moss);
   }
+
+  @override
+  bool shouldRepaint(covariant _StonePainter oldDelegate) =>
+      seed != oldDelegate.seed;
+}
+
+class _ArrowPainter extends CustomPainter {
+  final int from, to;
+  _ArrowPainter(this.from, this.to);
+  @override
+  void paint(Canvas c, Size s) {
+    final cell = (s.width - 32) / 5;
+    Offset center(int p) => Offset(
+        (p % 5) * (cell + 8) + cell / 2, (p ~/ 5) * (cell + 8) + cell / 2);
+    final a = center(from), b = center(to), v = b - a, unit = v / v.distance;
+    final end = b - unit * 10, start = a + unit * cell * .35;
+    final paint = Paint()
+      ..color = aqua
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(start, end, paint);
+    final normal = Offset(-unit.dy, unit.dx);
+    c.drawLine(end, end - unit * 12 + normal * 8, paint);
+    c.drawLine(end, end - unit * 12 - normal * 8, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _ArrowPainter old) =>
+      old.from != from || old.to != to;
 }

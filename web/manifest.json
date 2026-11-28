@@ -1,11 +1,11 @@
 {
-    "name": "2048",
-    "short_name": "2048",
+    "name": "Merge Routes",
+    "short_name": "Merge Routes",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#FAF8EF",
-    "theme_color": "#BBADA0",
-    "description": "A fast, offline implementation of the classic 2048 puzzle game.",
+    "background_color": "#001923",
+    "theme_color": "#064054",
+    "description": "A handcrafted route-planning merge puzzle campaign.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

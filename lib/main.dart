@@ -1,34 +1,28 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hive_flutter/hive_flutter.dart';
-
-import 'models/board_adapter.dart';
-
 import 'game.dart';
 
-void main() async {
-  //Allow only portrait mode on Android & iOS
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await SystemChrome.setPreferredOrientations(
-    [DeviceOrientation.portraitUp],
-  );
-  //Make sure Hive is initialized first and only after register the adapter.
+  await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await Hive.initFlutter();
-  Hive.registerAdapter(BoardAdapter());
-  runApp(const ProviderScope(child: GameApp()));
+  final progress = await Hive.openBox<dynamic>('merge_routes');
+  runApp(GameApp(progress: progress));
 }
 
 class GameApp extends StatelessWidget {
-  const GameApp({super.key});
-
+  final Box<dynamic>? progress;
+  const GameApp({super.key, this.progress});
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '2048',
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData(useMaterial3: true),
-      home: const Game(),
-    );
-  }
+  Widget build(BuildContext context) => MaterialApp(
+        title: 'Merge Routes',
+        debugShowCheckedModeBanner: false,
+        theme: ThemeData(
+            brightness: Brightness.dark,
+            useMaterial3: true,
+            scaffoldBackgroundColor: const Color(0xff001923),
+            colorSchemeSeed: const Color(0xff49eff1)),
+        home: Game(progress: progress),
+      );
 }
