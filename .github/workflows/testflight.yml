@@ -6,7 +6,7 @@ on:
       build_number:
         description: App Store build number (must increase for every upload)
         required: true
-        default: '2'
+        default: '3'
 
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          channel: stable
+          flutter-version: '3.47.5'
           cache: true
 
       - name: Install dependencies
@@ -95,7 +95,7 @@ jobs:
       - name: Build signed IPA
         run: >-
           flutter build ipa --release
-          --build-name 1.0.0
+          --build-name 1.1.0
           --build-number "${{ inputs.build_number }}"
           --export-options-plist "$RUNNER_TEMP/ExportOptions.plist"
 
@@ -112,11 +112,3 @@ jobs:
           test -n "$IPA_PATH"
           xcrun altool --upload-app --type ios --file "$IPA_PATH" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
 
-      - name: Upload IPA artifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: 2048-ios-${{ inputs.build_number }}
-          path: build/ios/ipa/*.ipa
-          if-no-files-found: ignore
-          retention-days: 14

@@ -1,3 +1,14 @@
+# Merge Routes TestFlight candidate
+
+- Display/listing name: Merge Routes
+- Bundle ID retained: com.gamedevplayable.ttte
+- Candidate: 1.1.0 (3)
+- Release scope: internal TestFlight only, not App Review resubmission
+- Source acceptance: analyzer clean, 12 solvable levels, movement and phone widget tests passed, web release built. Native compile/upload checked by TestFlight CI.
+- Existing icon/launch artwork retained for this beta.
+
+## Historical rejected 2048 release (not current candidate)
+
 # App Store release
 
 ## App configuration
