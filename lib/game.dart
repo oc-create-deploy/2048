@@ -104,7 +104,7 @@ class _GameState extends State<Game> {
           textAlign: TextAlign.center,
           style: TextStyle(
               height: 1.0,
-              fontFamily: 'Georgia',
+              fontFamily: 'RouteSerif',
               fontFamilyFallback: const ['serif'],
               fontSize: size,
               fontWeight: FontWeight.bold,
@@ -122,165 +122,161 @@ class _GameState extends State<Game> {
           : []);
   @override
   Widget build(BuildContext context) => Scaffold(
-      body: SafeArea(
-          child: LayoutBuilder(
-              builder: (context, constraints) => Center(
-                  child: ConstrainedBox(
-                      constraints: BoxConstraints(
-                          maxWidth: math.min(
-                              480,
-                              math.max(280,
-                                  (constraints.maxHeight - 480) * 5 / 6 + 40))),
-                      child: SingleChildScrollView(
-                          child: Padding(
-                              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
-                              child: Column(children: [
-                                SizedBox(
-                                    height: 80,
+        body: SafeArea(child: LayoutBuilder(builder: (context, viewport) {
+          final width = math.min(480.0, viewport.maxWidth);
+          final boardWidth = math.min(
+              width - 24, math.max(260.0, (viewport.maxHeight - 246) / 1.2));
+          final gridWidth = boardWidth - 18;
+          final gridHeight = ((gridWidth - 32) / 5) * 6 + 40;
+          return Center(
+              child: SizedBox(
+                  width: width,
+                  child: SingleChildScrollView(
+                    child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
+                        child: Column(children: [
+                          SizedBox(
+                              height: 46,
+                              child: Stack(fit: StackFit.expand, children: [
+                                ClipRect(
                                     child:
-                                        Stack(fit: StackFit.expand, children: [
-                                      CustomPaint(painter: _ForestPainter()),
-                                      Column(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            label('ROUTES', 38),
-                                            const SizedBox(height: 8),
-                                            const Row(
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment
-                                                        .spaceAround,
-                                                children: [
-                                                  Icon(Icons.location_on,
-                                                      color: aqua),
-                                                  SizedBox(width: 150),
-                                                  Icon(Icons.flag, color: aqua)
-                                                ])
-                                          ])
-                                    ])),
-                                Row(children: [
-                                  Expanded(
-                                      child: InkWell(
-                                          onTap: chooseLevel,
-                                          child: Container(
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                      vertical: 10),
-                                              decoration: frame(),
-                                              child: label(
-                                                  'Level ${index + 1}  ⌄',
-                                                  23)))),
-                                  const SizedBox(width: 22),
-                                  Expanded(
-                                      child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              vertical: 10),
-                                          decoration: frame(),
-                                          child: label(
-                                              'Moves  ${level.budget - board.moves}',
-                                              23)))
-                                ]),
-                                const SizedBox(height: 20),
-                                Container(
-                                    padding: const EdgeInsets.all(10),
+                                        CustomPaint(painter: _ForestPainter())),
+                                Center(
+                                    child: Padding(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 38),
+                                        child: label('MERGE ROUTES', 27))),
+                                Align(
+                                    alignment: Alignment.centerRight,
+                                    child: IconButton(
+                                        tooltip: 'How to play',
+                                        onPressed: help,
+                                        icon: const Icon(Icons.help_outline,
+                                            size: 21, color: ice))),
+                              ])),
+                          const SizedBox(height: 6),
+                          Row(children: [
+                            Expanded(
+                                child: InkWell(
+                                    onTap: chooseLevel,
+                                    borderRadius: BorderRadius.circular(14),
+                                    child: Container(
+                                        height: 40,
+                                        decoration: frame(),
+                                        child: Center(
+                                            child: label(
+                                                'Level ${index + 1}  ⌄',
+                                                22))))),
+                            const SizedBox(width: 12),
+                            Expanded(
+                                child: Container(
+                                    height: 40,
                                     decoration: frame(),
-                                    child: AspectRatio(
-                                        aspectRatio: 5 / 6,
-                                        child: LayoutBuilder(
-                                            builder: (context, box) =>
-                                                Stack(children: [
-                                                  GridView.builder(
-                                                      physics:
-                                                          const NeverScrollableScrollPhysics(),
-                                                      padding: EdgeInsets.zero,
-                                                      itemCount: 30,
-                                                      gridDelegate:
-                                                          const SliverGridDelegateWithFixedCrossAxisCount(
-                                                              crossAxisCount: 5,
-                                                              crossAxisSpacing:
-                                                                  8,
-                                                              mainAxisSpacing:
-                                                                  8),
-                                                      itemBuilder:
-                                                          (context, p) =>
-                                                              cell(p)),
-                                                  if (selected != null &&
-                                                      hinted != null)
-                                                    IgnorePointer(
-                                                        child: CustomPaint(
-                                                            size: Size(
-                                                                box.maxWidth,
-                                                                box.maxHeight),
-                                                            painter:
-                                                                _ArrowPainter(
-                                                                    selected!,
-                                                                    hinted!))),
-                                                ])))),
-                                const SizedBox(height: 18),
-                                Container(
-                                    width: double.infinity,
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 12, horizontal: 4),
-                                    decoration: frame(),
-                                    child: label(
-                                        'Merge a 32. Reach the exit.', 22)),
-                                const SizedBox(height: 10),
-                                SizedBox(
-                                    height: 32,
                                     child: Center(
-                                        child: Text(message,
-                                            textAlign: TextAlign.center,
-                                            style: const TextStyle(
-                                                color: ice,
-                                                fontSize: 13,
-                                                height: 1.3)))),
-                                const SizedBox(height: 10),
-                                Row(children: [
-                                  control(
-                                      'Undo',
-                                      Icons.undo,
-                                      history.isEmpty
-                                          ? null
-                                          : () {
-                                              setState(() {
-                                                board = history.removeLast();
-                                                selected = null;
-                                                hinted = null;
-                                                message = 'Move undone.';
-                                              });
-                                              save();
-                                            }),
-                                  const SizedBox(width: 14),
-                                  control('Restart', Icons.refresh,
-                                      () => load(index)),
-                                  const SizedBox(width: 14),
-                                  control('Hint', Icons.lightbulb_outline,
-                                      board.won(level) ? null : hint)
-                                ]),
-                                if (board.won(level))
-                                  Padding(
-                                      padding: const EdgeInsets.only(top: 18),
-                                      child: FilledButton(
-                                          onPressed: () =>
-                                              index + 1 < routeLevels.length
-                                                  ? load(index + 1)
-                                                  : chooseLevel(),
-                                          child: Text(index + 1 <
-                                                  routeLevels.length
-                                              ? 'Route complete · Next level'
-                                              : 'Campaign complete · Choose a route'))),
-                                if (!board.won(level) &&
-                                    board.moves >= level.budget)
-                                  Padding(
-                                      padding: const EdgeInsets.only(top: 12),
-                                      child: label(
-                                          'Out of moves. Undo or restart.',
-                                          18)),
-                                TextButton(
-                                    onPressed: help,
-                                    child: const Text('How to play',
-                                        style: TextStyle(color: ice))),
-                              ]))))))));
+                                        child: label(
+                                            'Moves  ${level.budget - board.moves}',
+                                            22)))),
+                          ]),
+                          const SizedBox(height: 10),
+                          Container(
+                              key: const Key('play-area'),
+                              width: boardWidth,
+                              padding: const EdgeInsets.all(8),
+                              decoration: frame(),
+                              child: SizedBox(
+                                  height: gridHeight,
+                                  child: LayoutBuilder(
+                                      builder: (context, box) =>
+                                          Stack(children: [
+                                            GridView.builder(
+                                                physics:
+                                                    const NeverScrollableScrollPhysics(),
+                                                padding: EdgeInsets.zero,
+                                                itemCount: 30,
+                                                gridDelegate:
+                                                    const SliverGridDelegateWithFixedCrossAxisCount(
+                                                        crossAxisCount: 5,
+                                                        crossAxisSpacing: 8,
+                                                        mainAxisSpacing: 8),
+                                                itemBuilder: (context, p) =>
+                                                    cell(p)),
+                                            if (selected != null &&
+                                                hinted != null)
+                                              IgnorePointer(
+                                                  child: CustomPaint(
+                                                      size: Size(box.maxWidth,
+                                                          box.maxHeight),
+                                                      painter: _ArrowPainter(
+                                                          selected!, hinted!))),
+                                          ])))),
+                          const SizedBox(height: 10),
+                          Container(
+                              width: double.infinity,
+                              height: 34,
+                              decoration: frame(),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 8),
+                              child: Center(
+                                  child: label(
+                                      board.won(level)
+                                          ? 'Route complete!'
+                                          : 'Merge a 32. Reach the exit.',
+                                      20))),
+                          const SizedBox(height: 5),
+                          SizedBox(
+                              height: 32,
+                              child: Center(
+                                  child: Text(message,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                          color: ice,
+                                          fontSize: 12,
+                                          height: 1.2)))),
+                          const SizedBox(height: 5),
+                          Row(children: [
+                            control(
+                                'Undo',
+                                Icons.undo,
+                                history.isEmpty
+                                    ? null
+                                    : () {
+                                        setState(() {
+                                          board = history.removeLast();
+                                          selected = null;
+                                          hinted = null;
+                                          message = 'Move undone.';
+                                        });
+                                        save();
+                                      }),
+                            const SizedBox(width: 12),
+                            control(
+                                'Restart', Icons.refresh, () => load(index)),
+                            const SizedBox(width: 12),
+                            control('Hint', Icons.lightbulb_outline,
+                                board.won(level) ? null : hint),
+                          ]),
+                          if (board.won(level))
+                            Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: FilledButton(
+                                    onPressed: () =>
+                                        index + 1 < routeLevels.length
+                                            ? load(index + 1)
+                                            : chooseLevel(),
+                                    child: Text(index + 1 < routeLevels.length
+                                        ? 'Next route'
+                                        : 'Campaign complete · Choose a route'))),
+                          if (!board.won(level) && board.moves >= level.budget)
+                            Padding(
+                                padding: const EdgeInsets.only(top: 8),
+                                child: label(
+                                    'Out of moves. Undo or restart.', 17)),
+                        ])),
+                  )));
+        })),
+      );
   Widget control(String title, IconData icon, VoidCallback? action) => Expanded(
       child: Semantics(
           button: true,
@@ -291,17 +287,17 @@ class _GameState extends State<Game> {
                   onTap: action,
                   borderRadius: BorderRadius.circular(18),
                   child: Container(
-                      height: 74,
+                      height: 60,
                       decoration: frame(),
                       child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(icon,
-                                size: 32,
+                                size: 27,
                                 color: title == 'Hint'
                                     ? const Color(0xffffdf65)
                                     : ice),
-                            label(title, 20)
+                            label(title, 18)
                           ]))))));
   Widget cell(int p) {
     final wall = level.walls.contains(p),
@@ -389,30 +385,40 @@ class _GameState extends State<Game> {
     showModalBottomSheet<void>(
         context: context,
         backgroundColor: const Color(0xff002633),
+        isScrollControlled: true,
         builder: (context) => SafeArea(
-            child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  label('Choose your route', 26),
-                  const SizedBox(height: 16),
-                  Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      children: List.generate(
-                          routeLevels.length,
-                          (n) => SizedBox(
-                              width: 64,
-                              height: 54,
-                              child: OutlinedButton(
+            child: SizedBox(
+                height: MediaQuery.sizeOf(context).height * .72,
+                child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: Column(children: [
+                      label('Choose your route', 25),
+                      const SizedBox(height: 6),
+                      Text(
+                          '${unlocked + 1} / ${routeLevels.length} routes unlocked',
+                          style: const TextStyle(color: ice)),
+                      const SizedBox(height: 16),
+                      Expanded(
+                          child: GridView.builder(
+                              itemCount: routeLevels.length,
+                              gridDelegate:
+                                  const SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 4,
+                                      crossAxisSpacing: 10,
+                                      mainAxisSpacing: 10,
+                                      childAspectRatio: 1.25),
+                              itemBuilder: (context, n) => OutlinedButton(
                                   onPressed: n <= unlocked
                                       ? () {
                                           Navigator.pop(context);
                                           load(n);
                                         }
                                       : null,
-                                  child: Text(
-                                      n <= unlocked ? '${n + 1}' : '🔒')))))
-                ]))));
+                                  child: n <= unlocked
+                                      ? Text('${n + 1}')
+                                      : const Icon(Icons.lock_outline,
+                                          size: 19)))),
+                    ])))));
   }
 
   void help() {

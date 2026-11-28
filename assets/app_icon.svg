@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="100%" height="100%">
+<defs><linearGradient id="bg" x2=".7" y2="1"><stop stop-color="#093d54"/><stop offset="1" stop-color="#00141f"/></linearGradient><linearGradient id="tile" x2=".7" y2="1"><stop stop-color="#d7f6ff"/><stop offset="1" stop-color="#74bfd1"/></linearGradient><filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="14"/></filter></defs>
+<path fill="url(#bg)" d="M0 0H1024V1024H0Z"/>
+<path fill="#0b5266" d="M0 310L190 110 350 250 570 65 840 285 1024 150V610H0Z"/><path fill="#03303f" d="M0 390L225 240 400 405 680 215 1024 380V1024H0Z"/>
+<g fill="none" stroke="#55ffdc" stroke-width="30" stroke-linejoin="round"><path d="M260 760H520V510H766V280" filter="url(#glow)"/><path d="M260 760H520V510H766V280"/></g>
+<rect x="125" y="610" width="265" height="265" rx="46" fill="url(#tile)" stroke="#d7f6ff" stroke-width="9"/>
+<text x="257" y="787" text-anchor="middle" font-family="Georgia,serif" font-size="154" font-weight="bold" fill="#003747">16</text>
+<rect x="390" y="380" width="265" height="265" rx="46" fill="#087d83" stroke="#73ffeb" stroke-width="12"/>
+<text x="522" y="557" text-anchor="middle" font-family="Georgia,serif" font-size="154" font-weight="bold" fill="#d0fff6">32</text>
+<path fill="#71ffe2" d="M750 150H777V366H750Z M777 150L918 198 777 247Z"/>
+</svg>

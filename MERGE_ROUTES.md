@@ -27,3 +27,13 @@ No Apple upload or resubmission performed. Native iPhone/device QA, new release 
 - Release web build passed (JS, `--no-wasm-dry-run`).
 - Chromium 390×844 render inspected: board, objective and bottom controls visible; no page errors. Artwork is deliberately code-drawn and is NOT pixel-identical to the concept. Phone preview delivered to Alex; transient screenshot/build/test outputs removed after inspection, per workspace lifecycle.
 - Native iOS build/device QA not run. Not submitted to Apple.
+
+## Build 4 changes — 2026-11-28
+
+- Expanded to 36 authored layouts; new levels budgeted at shortest solution plus two moves. First 12 unchanged, so existing saves/unlocks remain compatible.
+- Board no longer inherits a height-shrunk full-screen width; surrounding UI uses the available phone width with 12px side insets. Correct 5×6 grid geometry, compact header/status/objective, 60px controls, help in header.
+- Scrollable four-column level picker supports all 36 levels.
+- Bundled licensed DejaVu Serif Bold so type is consistent across platforms; license retained in assets/fonts.
+- Original code-native SVG route/flag icon exported as opaque RGB PNGs for iOS/Android/web.
+- STORE_DESCRIPTION.md holds the new description; English App Store draft and TestFlight description updated by API, without review submission.
+- Analyzer clean; 12 tests passed, including all-level solution replay and 320×568 / 390×844 / 430×932 layout checks.
