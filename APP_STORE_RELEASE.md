@@ -90,3 +90,15 @@ Run **Actions → TestFlight → Run workflow** and enter a build number higher 
 - External state `READY_FOR_BETA_SUBMISSION`: not submitted for external beta review or App Store review.
 - TestFlight beta notes describe the controls, scope and retained early icon/launch artwork.
 - Local bulky validation artifacts from the earlier web run removed after result inspection; retain this compact record.
+
+## Verified TestFlight build 4 — 2026-11-28
+
+- Release source `57241ca`; workflow https://github.com/oc-create-deploy/2048/actions/runs/46121377923 passed.
+- Version 1.1.0 (4), build ID `f6b0eb8b-a659-4408-b5ff-69220476909e`.
+- Apple processing VALID; internal state IN_BETA_TESTING; build present in existing `inn` group with one existing tester. New installation not observed.
+- 36 levels (+24), individually verified by legal shortest-solution replay. New level budgets are shortest solution +2. Original 12 levels/save ordering retained.
+- Larger board, compact/tightened spacing, top-aligned UI, correct grid height, native dropdown icon, scrollable level picker, bundled licensed serif type.
+- New original route/flag icon: opaque 1024px RGB master plus platform assets.
+- App Store draft and TestFlight English descriptions updated; build-specific beta notes updated. No external beta review or App Store submission.
+- Analyzer clean; 12 tests passed. Final layout-only follow-up: all four widget tests passed at 320×568 / 390×844 / 430×932. macOS CI reran the complete checks successfully.
+- Release web build passed. Three phone-size browser renders inspected with no page errors; compact-phone controls fit. Actual UI preview delivered; local bulky validation/build outputs removed after inspection.
