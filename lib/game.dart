@@ -274,6 +274,9 @@ class _GameState extends State<Game> {
                                           },
                                           itemBuilder: (_) => [
                                                 const PopupMenuItem(
+                                                    value: 'licenses',
+                                                    child: Text('Licenses')),
+                                                const PopupMenuItem(
                                                     value: 'policy',
                                                     child:
                                                         Text('Privacy policy')),
