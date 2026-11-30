@@ -106,7 +106,7 @@ are in APP_STORE_RELEASE.md. The earlier no-upload boundary above describes only
 the local source-validation checkpoint.
 
 
-## Arrow/ice boundary review — 2026-11-30 (local correction)
+## Arrow/ice boundary review — 2026-11-30 (TestFlight build 7)
 
 Review of build6 found 20 ice placements at bends/dead ends with no straight
 through-route. The merge-only stopping rule made these effectively walls. No
@@ -130,8 +130,8 @@ Correction:
   remain legal and are retained explicitly as non-optimal content witnesses.
 
 Analyzer passed. Final focused movement/edge/gate/arrow/content/widget checks and
-release web build results recorded on completion below. No TestFlight upload for
-this correction; build6 still contains the previous movement rules.
+release web build results recorded on completion below. At the local-validation checkpoint this correction had not yet been uploaded;
+build6 retained the previous rules. The correction is now released as build7.
 
 Final boundary-fix checks: analyzer clean; 12 focused engine/widget checks passed
 in8s, including corner/right/bottom ice, wall and gate stops, open-gate
@@ -139,3 +139,8 @@ through-sliding, side-entry arrows and constrained departure. Release web build
 passed42.8s. Independent corrected-engine search solved and replayed every level;
 no new board layout, budget or save-revision change. Completed disposable solver
 and build outputs removed after inspection. Correction committed locally only.
+
+
+Boundary correction released: source5d86b76, releaseb1bfc00, TestFlight1.1.0(7).
+Apple COMPLETE/VALID/IN_BETA_TESTING; existing internal group membership and
+English movement-fix beta notes verified. See APP_STORE_RELEASE.md for receipt.

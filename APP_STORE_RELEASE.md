@@ -156,3 +156,21 @@ Run **Actions → TestFlight → Run workflow** and enter a build number higher 
   Existing layouts/budgets/saves preserved. All36 corrected-engine solutions
   replayed; analyzer,12 focused checks and release web build passed locally.
 - Native signed workflow, Apple processing and internal distribution pending.
+
+
+## Verified TestFlight build 7 — 2026-11-30
+
+- Movement correction source5d86b76; release source
+  `b1bfc0061182a1851eb9f3dd0babc6c9c70322c5`, pushed to main.
+- Signed macOS workflow https://github.com/oc-create-deploy/2048/actions/runs/46393315574
+  succeeded in5m32s (source checks, signing, archive/export, upload).
+- Version1.1.0(7), bundlecom.gamedevplayable.ttte; Apple upload/build
+  `c7201f8e-95f2-4f67-8525-8b225c75b8c4`: COMPLETE, no upload errors,
+  buildVALID, internalIN_BETA_TESTING. Build membership in existing internal
+  group`inn` confirmed, one existing tester. Device installation not observed.
+- English beta notes updated: ice stops against edges/walls/locked gates or on
+  a merge; arrows accept entry from any side but still constrain departure and
+  traversal. Existing boards/unlocks/budgets preserved; all36 solvable.
+- No external beta/App Store submission, new invitations, signing changes or
+  extra service/dependency. Temporary API verification helper deleted after
+  recording this compact receipt; unrelatedREVIEW_ANALYSIS.md preserved.
