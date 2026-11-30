@@ -119,7 +119,7 @@ class _RouteGuideState extends State<RouteGuide> {
   Widget build(BuildContext context) => PopScope(
       canPop: !widget.firstLaunch,
       child: Dialog.fullscreen(
-          backgroundColor: const Color(0xff0b222d),
+          backgroundColor: const Color(0xffe3f6ff),
           child: RouteBackground(
               child: SafeArea(
                   child: Center(
@@ -168,7 +168,7 @@ class _RouteGuideState extends State<RouteGuide> {
                                                         color: page == n
                                                             ? routeMint.withValues(
                                                                 alpha: .45)
-                                                            : const Color(0xff29434d))),
+                                                            : const Color(0xff3d5479))),
                                                 child: Column(children: [
                                                   Icon(
                                                       const [
@@ -395,9 +395,10 @@ class _RouteGuideState extends State<RouteGuide> {
                                                       milliseconds: 220),
                                                   curve: Curves.easeOut),
                                           style: FilledButton.styleFrom(
-                                              backgroundColor: routeMint,
+                                              backgroundColor:
+                                                  const Color(0xffffd26e),
                                               foregroundColor:
-                                                  const Color(0xff173d35),
+                                                  const Color(0xff34415c),
                                               minimumSize: const Size(0, 48)),
                                           child: Text(page == 3
                                               ? (widget.firstLaunch

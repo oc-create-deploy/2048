@@ -7,7 +7,6 @@ import 'route_guide.dart';
 import 'route_hints.dart';
 import 'route_board.dart';
 import 'route_widgets.dart';
-import 'campaign.dart';
 import 'route_ads.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -286,7 +285,7 @@ class _GameState extends State<Game> {
                                     height: compact ? 48 : 66,
                                     child: Row(children: [
                                       RouteStat(
-                                          title: 'ROUTE',
+                                          title: 'LEVEL',
                                           value: '${index + 1}'.padLeft(2, '0'),
                                           icon: Icons.expand_more_rounded,
                                           onTap: chooseLevel),
@@ -302,21 +301,10 @@ class _GameState extends State<Game> {
                                               '${level.budget - board.moves}',
                                           accent:
                                               level.budget - board.moves <= 3
-                                                  ? const Color(0xffecc689)
+                                                  ? const Color(0xffbc5a36)
                                                   : null)
                                     ])),
                                 SizedBox(height: compact ? 5 : 12),
-                                SizedBox(
-                                    height: 22,
-                                    child: Align(
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(routeNames[index],
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: const TextStyle(
-                                                fontSize: 15,
-                                                fontWeight: FontWeight.w700,
-                                                color: routeInk)))),
                                 Expanded(child:
                                     LayoutBuilder(builder: (context, space) {
                                   final w = math.min(
@@ -399,14 +387,14 @@ class _GameState extends State<Game> {
     await showDialog<void>(
         context: context,
         builder: (dialogContext) => Dialog(
-            backgroundColor: const Color(0xff102935),
+            backgroundColor: const Color(0xfffff7dd),
             insetPadding: const EdgeInsets.all(20),
             child: SingleChildScrollView(
                 child: RouteResult(
                     won: board.won(level),
                     moves: board.moves,
                     budget: level.budget,
-                    route: routeNames[index],
+                    route: 'Level ${index + 1}',
                     onNext: () {
                       Navigator.pop(dialogContext);
                       if (index + 1 < routeLevels.length) {
@@ -430,7 +418,7 @@ class _GameState extends State<Game> {
     showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: const Color(0xff102935),
+        backgroundColor: const Color(0xfffff7dd),
         showDragHandle: true,
         shape: const RoundedRectangleBorder(
             borderRadius: BorderRadius.vertical(top: Radius.circular(24))),

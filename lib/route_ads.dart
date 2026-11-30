@@ -232,7 +232,7 @@ class _RouteBannerState extends State<RouteBanner> with WidgetsBindingObserver {
         width: double.infinity,
         padding: const EdgeInsets.only(top: 9),
         decoration: const BoxDecoration(
-            border: Border(top: BorderSide(color: Color(0xff29434d)))),
+            border: Border(top: BorderSide(color: Color(0xff3d5479)))),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           const Padding(
               padding: EdgeInsets.only(bottom: 4),
@@ -240,7 +240,7 @@ class _RouteBannerState extends State<RouteBanner> with WidgetsBindingObserver {
                   style: TextStyle(
                       fontSize: 7,
                       letterSpacing: 1.5,
-                      color: Color(0xff819ba3)))),
+                      color: Color(0xff50688b)))),
           SizedBox(
               width: size!.width.toDouble(),
               height: size!.height.toDouble(),

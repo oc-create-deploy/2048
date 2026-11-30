@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'routes_model.dart';
 import 'route_art.dart';
 
-const routeInk = Color(0xffe8f3f0),
-    routeMuted = Color(0xff8da7af),
-    routeMint = Color(0xff8ee7c8);
+const routeInk = Color(0xff253c60),
+    routeMuted = Color(0xff50688b),
+    routeMint = Color(0xff247ca6);
 List<Color> tileColors(int value) => const [
-      [Color(0xffe4f2e9), Color(0xffbddaca)],
-      [Color(0xffd6eaf3), Color(0xffaccbdc)],
-      [Color(0xfff3e2bd), Color(0xffdec18d)],
-      [Color(0xffe3dcf2), Color(0xffc2b4dd)],
-      [Color(0xfff2d9d0), Color(0xffd7b0a2)],
+      [Color(0xffbded9c), Color(0xff8ed87b)],
+      [Color(0xff95e2ff), Color(0xff61c5ee)],
+      [Color(0xffffe69a), Color(0xffffc55b)],
+      [Color(0xffd5b6ff), Color(0xffb58bea)],
+      [Color(0xffffb7a9), Color(0xfff58e87)],
     ][((math.log(value) / math.ln2).round() - 1) % 5];
 
 class RouteBoard extends StatelessWidget {
@@ -42,8 +42,8 @@ class RouteBoard extends StatelessWidget {
                 gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xff19333e), Color(0xff0a212c)]),
-                border: Border.all(color: const Color(0xff3d5860)),
+                    colors: [Color(0xfff6e5be), Color(0xffedd09a)]),
+                border: Border.all(color: const Color(0xff344d73)),
                 boxShadow: const [
                   BoxShadow(
                       color: Color(0x44000000),
@@ -110,16 +110,16 @@ class RouteCell extends StatelessWidget {
         value = state.tiles[p];
     final terrain = frost || direction != null;
     final colors = wall
-        ? const [Color(0xff33454d), Color(0xff24353e)]
+        ? const [Color(0xffa6bed0), Color(0xff8faabb)]
         : selected || exit
-            ? const [Color(0xff22594f), Color(0xff123b38)]
+            ? const [Color(0xffc8f09b), Color(0xffa6d977)]
             : frost
                 ? iceTerrainColors
                 : direction != null
                     ? arrowTerrainColors
                     : value != null
                         ? tileColors(value)
-                        : const [Color(0xff102c37), Color(0xff0c2530)];
+                        : const [Color(0xfffff7df), Color(0xfff2e3bd)];
     final border = hintTarget
         ? const Color(0xffffe6a2)
         : selected || exit
@@ -129,8 +129,8 @@ class RouteCell extends StatelessWidget {
                 : direction != null
                     ? const Color(0xffe8c383)
                     : value != null
-                        ? const Color(0xffcee0d7)
-                        : const Color(0xff2b4651);
+                        ? const Color(0xff344d73)
+                        : const Color(0xffa59c88);
     final description = wall
         ? 'Stone wall'
         : exit
@@ -152,14 +152,14 @@ class RouteCell extends StatelessWidget {
             child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(9),
+                    borderRadius: BorderRadius.circular(12),
                     gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: colors),
                     border: Border.all(
                         color: border,
-                        width: selected || exit || hintTarget ? 2 : 1),
+                        width: selected || exit || hintTarget ? 3 : 2),
                     boxShadow: selected || hintTarget
                         ? const [
                             BoxShadow(color: Color(0x337fe4c4), blurRadius: 10)
@@ -179,7 +179,7 @@ class RouteCell extends StatelessWidget {
                         Center(
                             child: locked
                                 ? const Icon(Icons.lock_outline_rounded,
-                                    color: Color(0xffedcc91), size: 25)
+                                    color: Color(0xff9a622c), size: 25)
                                 : exit
                                     ? FittedBox(
                                         child: Column(
@@ -219,7 +219,7 @@ class RouteCell extends StatelessWidget {
                                                         color: selected
                                                             ? routeInk
                                                             : const Color(
-                                                                0xff18352f),
+                                                                0xff263957),
                                                         fontSize: 30,
                                                         fontWeight: FontWeight
                                                             .w800,
@@ -228,7 +228,7 @@ class RouteCell extends StatelessWidget {
                                             ? const Icon(
                                                 Icons.lock_open_rounded,
                                                 size: 18,
-                                                color: Color(0xff8aab9e))
+                                                color: Color(0xff5b7484))
                                             : legal
                                                 ? Container(
                                                     width: 5,
@@ -269,45 +269,31 @@ class RockPainter extends CustomPainter {
   RockPainter(this.seed);
   @override
   void paint(Canvas c, Size s) {
-    final w = s.width, h = s.height;
-    c.drawPath(
-        Path()
-          ..moveTo(3, h * .23)
-          ..lineTo(w * .33, 3)
-          ..lineTo(w * .81, 6)
-          ..lineTo(w - 3, h * .58)
-          ..lineTo(w * .66, h - 3)
-          ..lineTo(5, h * .8)
-          ..close(),
-        Paint()..color = const Color(0xff41535b));
-    c.drawPath(
-        Path()
-          ..moveTo(w * .33, 3)
-          ..lineTo(w * .48, h * .46)
-          ..lineTo(w * .81, 6)
-          ..close(),
-        Paint()..color = const Color(0xff50636b));
-    c.drawPath(
-        Path()
-          ..moveTo(w * .48, h * .46)
-          ..lineTo(w - 3, h * .58)
-          ..lineTo(w * .66, h - 3)
-          ..close(),
-        Paint()..color = const Color(0xff2d414b));
-    c.drawLine(
-        Offset(w * .33, 4),
-        Offset(w * .8, 7),
+    final r = RRect.fromRectAndRadius(
+        Rect.fromLTWH(3, 4, s.width - 6, s.height - 8),
+        Radius.circular(s.width * .22));
+    c.drawRRect(
+        r.shift(const Offset(0, 2)), Paint()..color = const Color(0xff617f98));
+    c.drawRRect(r, Paint()..color = const Color(0xffa7c0d4));
+    c.drawRRect(
+        r,
         Paint()
-          ..color = const Color(0xff6a7a7c)
-          ..strokeWidth = 1);
-    if (seed % 4 == 0) {
-      c.drawOval(Rect.fromLTWH(5, h * .75, w * .22, 3),
-          Paint()..color = const Color(0xff6b8773));
-    }
+          ..color = const Color(0xff344d73)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2);
+    c.drawLine(
+        Offset(s.width * .23, 9),
+        Offset(s.width * .56, 9),
+        Paint()
+          ..color = const Color(0xffd8e6ee)
+          ..strokeWidth = 3
+          ..strokeCap = StrokeCap.round);
+    c.drawCircle(Offset(s.width * .7, s.height * .7), 2,
+        Paint()..color = const Color(0xff7696ad));
   }
 
   @override
-  bool shouldRepaint(RockPainter old) => old.seed != seed;
+  bool shouldRepaint(RockPainter old) => false;
 }
 
 class RouteConnector extends CustomPainter {

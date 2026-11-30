@@ -19,10 +19,11 @@ class GameApp extends StatelessWidget {
         title: 'Merge Routes',
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
-            brightness: Brightness.dark,
+            brightness: Brightness.light,
             useMaterial3: true,
-            scaffoldBackgroundColor: const Color(0xff001923),
-            colorSchemeSeed: const Color(0xff9fcbb8)),
+            fontFamily: 'Fredoka',
+            scaffoldBackgroundColor: const Color(0xffdaf4ff),
+            colorSchemeSeed: const Color(0xfff4ad48)),
         home: Game(progress: progress),
       );
 }

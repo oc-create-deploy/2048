@@ -260,3 +260,10 @@ Build 10 checks: analyzer clean; seven focused gameplay/widget checks passed bef
 - Apple upload/build `5b585662-2541-4755-8220-284ca0e92cfa`: COMPLETE/VALID/IN_BETA_TESTING; existing internal group inn membership verified; English notes updated. No external/public submission or invitations.
 - Live banners explicitly enabled, including TestFlight, using the supplied production unit; debug retains test ads. Consent/privacy controls remain. Native ad fill has not been observed. Game-screen no-scroll/board-above-controls assertions passed on three phone sizes; results use popups and ice uses flat frosted glide streaks. No campaign/save changes.
 - Policy live-ad wording deployed to existing Pages project (499ef687), HTTP content verified. Local temporary preview/check/build outputs and API helpers removed; unrelated REVIEW_ANALYSIS.md preserved. Only Apple advisory 90725 concerns the future April 2027 SDK requirement, not this upload's acceptance.
+
+## Build 11 — cartoon art direction and numbered levels
+- Bright sky/cloud/hill background, rounded candy-colored blocks, heavy blue outlines, cream toy-like cards, offset shadows and soft boulders across gameplay, picker, Help and result popups. Strong dark text on light surfaces replaces the prior dark style.
+- Bundled Fredoka variable font from the official Google Fonts repository (`ofl/fredoka/Fredoka[wdth,wght].ttf`), with unmodified SIL OFL license in assets/fonts/Fredoka-OFL.txt. No new paid/art service or custom font renderer.
+- Removed level-name text/data from the game, picker and accessibility labels; levels use numbers. Chapters remain for grouping, not individual level names.
+- No-scroll board sizing, win/loss popups, flat frosted ice, live banner mode/consent and all campaign rules/saves remain unchanged.
+- Seven gameplay/widget checks and temporary game/guide/picker rendering passed; phone checks cover 320×568, 390×844 and 430×932. Three real-font previews inspected. Temporary preview harness/screenshots/logs are removed after recording results. Native archive/Apple receipt follows.

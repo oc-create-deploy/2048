@@ -4,14 +4,15 @@ import 'campaign.dart';
 import 'routes_model.dart';
 import 'route_board.dart';
 
-BoxDecoration routeCard({Color? accent}) => BoxDecoration(
-        color: const Color(0xff132d38),
+BoxDecoration routeCard({Color? accent}) =>
+    BoxDecoration(
+        color:
+            accent == null ? const Color(0xfffff9e5) : const Color(0xffffefb5),
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(
-            color: accent?.withValues(alpha: .6) ?? const Color(0xff29434d)),
+        border: Border.all(color: const Color(0xff344d73), width: 2),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x22000000), blurRadius: 12, offset: Offset(0, 5))
+              color: Color(0xffb19b78), blurRadius: 0, offset: Offset(0, 4))
         ]);
 
 class RouteBackground extends StatelessWidget {
@@ -25,9 +26,9 @@ class RouteBackground extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-            Color(0xff112d38),
-            Color(0xff081e29),
-            Color(0xff0b232b)
+            Color(0xffbdeaff),
+            Color(0xffe2f6ff),
+            Color(0xffd2f3ec)
           ])),
       child: Stack(children: [
         Positioned.fill(
@@ -42,21 +43,31 @@ class _Landscape extends CustomPainter {
   _Landscape(this.chapter);
   @override
   void paint(Canvas c, Size s) {
-    final color = chapterColors[chapter % 6];
-    for (var n = 0; n < 4; n++) {
-      final p = Path()..moveTo(-10, s.height * (.58 + n * .11));
-      for (var x = 0.0; x <= s.width + 20; x += 20) {
-        p.lineTo(x, s.height * (.58 + n * .11) + math.sin(x * .012 + n) * 28);
+    for (var n = 0; n < 6; n++) {
+      final x = (n * 137.0 + 24) % s.width, y = 48.0 + n * 109;
+      final paint = Paint()..color = Colors.white.withValues(alpha: .65);
+      c.drawOval(
+          Rect.fromCenter(center: Offset(x, y), width: 78, height: 22), paint);
+      c.drawCircle(Offset(x - 15, y - 8), 18, paint);
+      c.drawCircle(Offset(x + 9, y - 13), 23, paint);
+    }
+    for (var n = 0; n < 3; n++) {
+      final p = Path()..moveTo(-20, s.height * (.82 + n * .07));
+      for (var x = -20.0; x < s.width + 40; x += 15) {
+        p.lineTo(x, s.height * (.82 + n * .07) + math.sin(x * .012 + n) * 24);
       }
       p.lineTo(s.width, s.height);
       p.lineTo(0, s.height);
       p.close();
-      c.drawPath(p, Paint()..color = color.withValues(alpha: .012 + n * .006));
-    }
-    for (var n = 0; n < 14; n++) {
-      final x = (n * 73.0 + 19) % s.width, y = (n * 113.0 + 67) % s.height;
-      c.drawCircle(Offset(x, y), n % 3 == 0 ? 1.3 : .7,
-          Paint()..color = color.withValues(alpha: .12));
+      c.drawPath(
+          p,
+          Paint()
+            ..color = const [
+              Color(0xffb4df9c),
+              Color(0xff8cc98a),
+              Color(0xff72b798)
+            ][n]
+                .withValues(alpha: .5));
     }
   }
 
@@ -179,13 +190,11 @@ class RouteAction extends StatelessWidget {
                       height: 57,
                       decoration: BoxDecoration(
                           color: primary
-                              ? const Color(0xffa2e4ca)
-                              : const Color(0xff17333e),
+                              ? const Color(0xffffd26e)
+                              : const Color(0xfffff5dd),
                           borderRadius: BorderRadius.circular(16),
                           border: Border.all(
-                              color: primary
-                                  ? const Color(0xffb7f2d8)
-                                  : const Color(0xff35515a))),
+                              color: const Color(0xff344d73), width: 2)),
                       child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -194,12 +203,12 @@ class RouteAction extends StatelessWidget {
                                   width: 20,
                                   height: 20,
                                   child: CircularProgressIndicator(
-                                      strokeWidth: 2, color: Color(0xff173d35)))
+                                      strokeWidth: 2, color: Color(0xff34415c)))
                             else
                               Icon(icon,
                                   size: 22,
                                   color: primary
-                                      ? const Color(0xff173d35)
+                                      ? const Color(0xff34415c)
                                       : routeInk),
                             const SizedBox(height: 2),
                             Text(title,
@@ -207,7 +216,7 @@ class RouteAction extends StatelessWidget {
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     color: primary
-                                        ? const Color(0xff173d35)
+                                        ? const Color(0xff34415c)
                                         : routeInk)),
                           ]))))));
 }
@@ -264,8 +273,8 @@ class RouteResult extends StatelessWidget {
             child: FilledButton(
                 onPressed: won ? onNext : onRestart,
                 style: FilledButton.styleFrom(
-                    backgroundColor: routeMint,
-                    foregroundColor: const Color(0xff173d35),
+                    backgroundColor: const Color(0xffffd26e),
+                    foregroundColor: const Color(0xff34415c),
                     minimumSize: const Size(0, 46)),
                 child: Text(won ? 'Next route' : 'Try again'))),
         Wrap(
@@ -318,7 +327,7 @@ class RoutePicker extends StatelessWidget {
                 child: LinearProgressIndicator(
                     value: (unlocked + 1) / routeLevels.length,
                     minHeight: 4,
-                    backgroundColor: const Color(0xff29434d),
+                    backgroundColor: const Color(0xff3d5479),
                     color: routeMint))),
         const SizedBox(height: 12),
         Expanded(
@@ -354,7 +363,7 @@ class RoutePicker extends StatelessWidget {
                                 return Semantics(
                                     button: !locked,
                                     label:
-                                        'Route ${n + 1}, ${routeNames[n]}${locked ? ', locked' : ''}',
+                                        'Level ${n + 1}${locked ? ', locked' : ''}',
                                     child: Opacity(
                                         opacity: locked ? 0.42 : 1,
                                         child: InkWell(
@@ -413,7 +422,7 @@ class RoutePicker extends StatelessWidget {
                                                                           RoutePreview(
                                                                               l))))),
                                                       const SizedBox(height: 6),
-                                                      Text(routeNames[n],
+                                                      Text('LEVEL ${n + 1}',
                                                           maxLines: 1,
                                                           overflow: TextOverflow
                                                               .ellipsis,
@@ -449,12 +458,12 @@ class RoutePreview extends CustomPainter {
           : level.tiles.containsKey(p)
               ? const Color(0xffd5e7db)
               : level.ice.contains(p)
-                  ? const Color(0xff8ecfe1)
+                  ? const Color(0xff63cce9)
                   : level.directions.containsKey(p)
                       ? const Color(0xffdfbd7a)
                       : level.walls.contains(p)
-                          ? const Color(0xff273f48)
-                          : const Color(0xff46616a);
+                          ? const Color(0xffddcba6)
+                          : const Color(0xff9bb2bd);
       c.drawRRect(
           RRect.fromRectAndRadius(
               Rect.fromLTWH(p % 5 * w + 1, p ~/ 5 * h + 1, w - 2, h - 2),
