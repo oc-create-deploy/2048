@@ -220,3 +220,13 @@ has no8, so build number8 is safe to reuse for the corrected source below.
 ## Merge Routes build 9 candidate — 2026-11-30
 
 Candidate 1.1.0 (9): screen/terrain redesign, interactive onboarding, four revised routes and iOS AdMob banner/UMP integration. Supplied publisher IDs configured; signed internal beta intentionally uses Google test banners via `MERGE_TEST_ADS=true`. Live advertising fill and privacy presentation need native device/provider verification. Current release does not submit a public version; review App Store SDK data labels and AdMob privacy messages before a public submission. See MERGE_ROUTES.md for implementation, save migration and validation scope. Final signed/Apple/group receipt follows after verification.
+
+## Verified Merge Routes TestFlight build 9 — 2026-11-30
+
+- Version **1.1.0 (9)**, source `5837ca9a1338c399ef2069fac44dcdd6bb185d44` pushed to main.
+- Workflow [46410585833](https://github.com/oc-create-deploy/2048/actions/runs/46410585833) succeeded in 6m20s: analyzer clean, 22 checks passed on macOS, signed archive/export and upload succeeded.
+- Apple upload/build `a799c58e-565f-46e7-80cc-74248c636e79`: COMPLETE and VALID, no processing errors. Only advisory 90725 concerns the future April 2027 iOS 27 SDK requirement; current upload accepted.
+- Existing internal group `inn` (`03ff70aa-f3c2-48b4-a2a3-a25abcac45bb`) contains build 9; one existing tester; internal state IN_BETA_TESTING. English beta notes updated. No external beta/public review or new tester invitations. Device installation/ad fill not observed.
+- Includes redesigned game/terrain/picker/results, four playable first-launch/Help lessons, route 2/20/26/32 refinements and consent-aware iOS banner integration. Supplied AdMob IDs configured; signed internal beta uses Google test banners. Native ad display/consent presentation remains a device/provider check, not a claim from archive success.
+- Updated privacy/support/home and app-ads.txt are live in the existing Pages project (latest deployment 53fa1222). Website responses/security headers and the existing App Store privacy/marketing/support URLs verified. Public privacy labels must be reviewed for the advertising SDK before public submission; this release remains internal beta only.
+- Local temporary renders, validation outputs, API helpers and raw logs removed after recording results. Unrelated REVIEW_ANALYSIS.md preserved.

@@ -15,7 +15,7 @@ Replaces the classic 2048 entry point with an independent deterministic route-pu
 - Tap a tile then any straight reachable destination; matching tiles merge. No random spawning. A gate opens when the level target exists; only that target may enter the exit. Targets now range from 32 to 2048.
 - 36 authored puzzles, finite move budgets, sequential unlocks and level picker.
 - Local Hive persistence of unlocked levels, current board and moves; undo history is session-only.
-- Breadth-first shortest-solution hints. Pure engine separate from UI.
+- Bounded A* hints with cached authored solutions. Pure engine separate from UI.
 - Display names updated on iOS, Android and web; bundle identifier retained. Candidate version 1.1.0+4.
 
 ## Validation
@@ -230,3 +230,23 @@ APP_STORE_RELEASE.md for the final receipt and the cancelled pre-upload run.
 - Updated existing static home/support/privacy pages at `classic-2048-game.pages.dev`, retaining other games. Privacy now describes local saves, AdMob/Google processing, consent/choices, contact and hosting, rather than claiming no advertising/data processing. Website remains script/analytics-free. Existing App Store privacy URL is verified separately.
 
 Build 9 pre-upload checks: analyzer clean; 17 targeted widget/engine/hint checks passed, including completing all four practice lessons without campaign writes. All 36 campaign solution witnesses replayed after the final mirrored layout adjustments (7 engine checks passed). Release web compilation passed in 46 seconds. Phone renders inspected for game, merge/ice lessons and chapter picker; no overflow in 320×568, 390×844 and 430×932 widget checks. Earlier narrow-layout overflows were corrected before release. Native ad rendering/fill is not represented by web/widget checks. Live home/privacy/support returned HTTP 200 with nosniff/DENY headers; unknown path returned 404; App Store English privacy URL still points to the published /privacy/ page. Cloudflare deployment 3dce8ce9 reused the existing project and preserved other games.
+
+Final visual pass: inspected arrow/tools practice boards, win panel and 320×568 compact layout with real fonts; temporary renderer passed. Preview delivered in Telegram. Local preview PNGs, temporary renderer, raw validation logs and disposable web/test build output were removed after recording these findings. The app-ads.txt publisher entry is published at the existing site root (Cloudflare deployment 53fa1222); HTTP 200/text/plain verified. The English App Store draft already uses this same root marketing URL and /support/ URL; its only version remains REJECTED, so no public submission was made. Publishing app-ads.txt is not an assertion that Google has crawled/approved the app.
+
+### Repeating this repository's internal release
+1. Read current TestFlight upload/build state before choosing the next number; increment pubspec and workflow default together. Preserve unrelated work and use a normal push, not force-push.
+2. Run analyzer, changed-flow checks and a release build as appropriate. Keep the gameplay solution cache consistent with any route geometry/rule changes; preserve unlocks and migrate only changed in-progress boards.
+3. Dispatch `gh workflow run testflight.yml -f build_number=N`; observe `gh run watch RUN --interval 30 --exit-status` or the bounded jobs API. The workflow fixes `MERGE_TEST_ADS=true` for internal advertising tests. Do not infer TestFlight availability from a green upload.
+4. Query ASC `/v1/apps/6811016385/buildUploads?limit=25`; match version and build number. Use `/v1/buildUploads/UPLOAD_ID?include=build` to obtain processing state/build ID; the `/buildUploads/ID/build` relationship endpoint is not supported for this account. Wait for COMPLETE and VALID, inspecting errors rather than repeating uploads.
+5. Set English beta notes; check existing internal group `inn` and add only the new build through `/v1/betaGroups/GROUP_ID/relationships/builds` if needed. Verify membership and `/v1/builds/BUILD_ID/buildBetaDetail` is IN_BETA_TESTING. Do not invite testers or submit external/public review.
+6. Record the source/run/Apple build/group receipt here and in APP_STORE_RELEASE.md. Remove temporary validation outputs and API helpers after diagnosis, preserving credentials and source. Commit receipt-only changes with `[skip ci]` to avoid rebuilding an identical binary.
+
+## Verified Merge Routes TestFlight build 9 — 2026-11-30
+
+- Version **1.1.0 (9)**, source `5837ca9a1338c399ef2069fac44dcdd6bb185d44` pushed to main.
+- Workflow [46410585833](https://github.com/oc-create-deploy/2048/actions/runs/46410585833) succeeded in 6m20s: analyzer clean, 22 checks passed on macOS, signed archive/export and upload succeeded.
+- Apple upload/build `a799c58e-565f-46e7-80cc-74248c636e79`: COMPLETE and VALID, no processing errors. Only advisory 90725 concerns the future April 2027 iOS 27 SDK requirement; current upload accepted.
+- Existing internal group `inn` (`03ff70aa-f3c2-48b4-a2a3-a25abcac45bb`) contains build 9; one existing tester; internal state IN_BETA_TESTING. English beta notes updated. No external beta/public review or new tester invitations. Device installation/ad fill not observed.
+- Includes redesigned game/terrain/picker/results, four playable first-launch/Help lessons, route 2/20/26/32 refinements and consent-aware iOS banner integration. Supplied AdMob IDs configured; signed internal beta uses Google test banners. Native ad display/consent presentation remains a device/provider check, not a claim from archive success.
+- Updated privacy/support/home and app-ads.txt are live in the existing Pages project (latest deployment 53fa1222). Website responses/security headers and the existing App Store privacy/marketing/support URLs verified. Public privacy labels must be reviewed for the advertising SDK before public submission; this release remains internal beta only.
+- Local temporary renders, validation outputs, API helpers and raw logs removed after recording results. Unrelated REVIEW_ANALYSIS.md preserved.
