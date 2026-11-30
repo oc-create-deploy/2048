@@ -254,3 +254,7 @@ Main menu/level selection; gameplay branding/overflow/coach removed; supplied re
 - Apple upload/build `4ab61f97-947c-4267-891c-e016ebed2ee4`: COMPLETE/VALID; membership in existing internal group inn verified, internal state IN_BETA_TESTING. English notes updated. No external/public submission or new invitations. Only advisory90725 concerns April2027's future iOS27 SDK requirement; iOS26.5 upload accepted.
 - Main menu/level selection/Help; clean fixed gameplay; supplied production rewarded unit gates one Hint/Undo per earned reward; animated scenery, slides/merges/gates/ice. Saves/campaign unchanged. Support/privacy pages updated. Native device installation, ad fill and reward callback delivery unobserved; tests use injected outcomes, not live ads.
 - Temporary local renderer/screenshots/check outputs, build output and ASC helper/receipt removed after recording. Unrelated REVIEW_ANALYSIS.md preserved.
+
+
+## Build 14 candidate — cartoon branding
+Version1.1.0(14), updated main-menu logo and matching cartoon launcher assets. No mechanics/save/ad changes. Local analyzer, menu smoke/render and iOS icon dimension/opacity checks passed. Final TestFlight receipt pending.

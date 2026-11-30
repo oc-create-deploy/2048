@@ -146,15 +146,21 @@ class RouteBrand extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(
-            width: compact ? 32 : 38,
-            height: compact ? 32 : 38,
-            decoration: BoxDecoration(
-                color: routeMint.withValues(alpha: .10),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: routeMint.withValues(alpha: .25))),
-            child: const Icon(Icons.alt_route_rounded,
-                color: routeMint, size: 24)),
+        Semantics(
+            image: true,
+            label: 'Merge Routes logo',
+            child: Container(
+                width: compact ? 42 : 54,
+                height: compact ? 42 : 54,
+                decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(15),
+                    border: Border.all(color: routeInk, width: 2),
+                    boxShadow: const [
+                      BoxShadow(color: Color(0xff6aa591), offset: Offset(0, 3))
+                    ]),
+                clipBehavior: Clip.antiAlias,
+                child: Image.asset('assets/route_mark.png',
+                    excludeFromSemantics: true))),
         const SizedBox(width: 10),
         Flexible(
             child: FittedBox(
@@ -165,16 +171,16 @@ class RouteBrand extends StatelessWidget {
                     children: [
                       Text('Merge Routes',
                           style: TextStyle(
-                              fontSize: compact ? 19 : 23,
+                              fontSize: compact ? 21 : 25,
                               fontWeight: FontWeight.w800,
                               color: routeInk,
                               letterSpacing: -.6)),
-                      const Text('THINK  ·  MERGE  ·  ESCAPE',
+                      const Text('PICK A PATH. MAKE A MERGE.',
                           style: TextStyle(
                               fontSize: 8,
                               fontWeight: FontWeight.w600,
                               color: routeMuted,
-                              letterSpacing: 1.4)),
+                              letterSpacing: .7)),
                     ]))),
       ]);
 }
