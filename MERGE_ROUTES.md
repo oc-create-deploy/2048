@@ -1,5 +1,13 @@
 # Merge Routes — implementation continuation
 
+## Standing delivery instruction — Alex, 2026-11-30
+After finishing authorized Merge Routes changes, push and deploy to internal
+TestFlight without another routine confirmation request. Verify signed upload,
+Apple VALID processing and existing internal tester-group membership before
+claiming deployment. Do not submit external beta/App Store review or invite new
+testers without separate authorization. This applies to Merge Routes, not other
+projects. Continue using brief targeted checks rather than long repeat suites.
+
 Replaces the classic 2048 entry point with an independent deterministic route-puzzle game.
 
 ## Implemented

@@ -2,7 +2,7 @@
 
 - Display/listing name: Merge Routes
 - Bundle ID retained: com.gamedevplayable.ttte
-- Candidate: 1.1.0 (7)
+- Candidate: 1.1.0 (8)
 - Release scope: internal TestFlight only, not App Review resubmission
 - Source acceptance: campaign revision 3, all 36 levels solvable; focused rules, migration and phone widget checks passed; web release built. Native signing/upload is checked by TestFlight CI.
 - Existing icon/launch artwork retained for this beta.
@@ -174,3 +174,13 @@ Run **Actions → TestFlight → Run workflow** and enter a build number higher 
 - No external beta/App Store submission, new invitations, signing changes or
   extra service/dependency. Temporary API verification helper deleted after
   recording this compact receipt; unrelatedREVIEW_ANALYSIS.md preserved.
+
+
+## Build 8 preparation — 2026-11-30
+
+- User explicitly requests push/deploy when finished, including these completed
+  changes and future authorized Merge Routes work (internal TestFlight scope).
+- Source519709a: prominent terrain, illustrated first-launch/Help guide, repaired
+  hints. Analyzer,17 focused checks,36 search comparisons and web build passed.
+- Last Apple upload7 verified COMPLETE; no build8 upload exists. Next1.1.0(8).
+- Native signing/upload, Apple processing and internal availability pending.
