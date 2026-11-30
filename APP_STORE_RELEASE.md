@@ -192,3 +192,27 @@ source1 cleared destination2. Source checks had passed; this was not an Apple
 upload failure. Added a source re-tap guard and an explicit tap1-then-tap2 UI
 regression; analyzer clean and focused check passed2s. Apple buildUploads still
 has no8, so build number8 is safe to reuse for the corrected source below.
+
+
+## Verified TestFlight build 8 — 2026-11-30
+
+- Feature source519709a; final release source
+  `4cebd333821edeca600ab5c2d3b2285b11450244`, pushed to main.
+- Successful signed macOS workflow:
+  https://github.com/oc-create-deploy/2048/actions/runs/46402466167
+  (4m51s; source validation, signing, archive/export and upload passed).
+- Version1.1.0(8), bundlecom.gamedevplayable.ttte; upload/build ID
+  `dbb49ced-5ae4-48cf-9cc2-af2165533263`: Apple COMPLETE, no upload errors,
+  VALID, internalIN_BETA_TESTING. Present in existing internal group`inn`,
+  one existing tester. Actual installation on the tester's device unobserved.
+- English beta notes updated for illustrated first-launch/Help, prominent
+  ice/arrow surfaces and occupied badges, bounded/instant hints, and the final
+  tap1-then-tap2 interaction fix. Board/unlocks/budgets preserved.
+- First workflow46401882386 intentionally cancelled BEFORE upload for that final
+  Hint interaction regression; no duplicate8 upload exists. Do not report it as
+  an Apple processing failure. Successful run above contains the corrected code.
+- No external beta/App Store review, new tester invitations or signing changes.
+  Temporary API helper removed after receipt recording. No local bulky artifacts
+  retained; unrelated REVIEW_ANALYSIS.md remains untouched.
+- Standing user instruction: future completed authorized Merge Routes changes
+  include push and internal TestFlight deployment without routine re-confirmation.

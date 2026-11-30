@@ -209,3 +209,11 @@ reselection, which made the normal two-tap interaction appear broken. The actual
 widget regression now taps1 then2 and verifies that Hint spends no move until2,
 then can supply the next hint. Analyzer and the targeted2s check passed. First
 build8 run was cancelled before upload; corrected source is the release target.
+
+
+Build8 release complete: finalsource4cebd33, signed workflow46402466167 success
+in4m51s. Apple upload/builddbb49ced-5ae4-48cf-9cc2-af2165533263 COMPLETE/VALID/
+IN_BETA_TESTING, existing internal group and one tester verified. Illustrations,
+terrain visibility and repaired Hint interactions are now in TestFlight1.1.0(8).
+English beta notes updated; no external beta/App Store submission. See
+APP_STORE_RELEASE.md for the final receipt and the cancelled pre-upload run.
