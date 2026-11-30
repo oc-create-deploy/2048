@@ -7,6 +7,14 @@ on:
         description: App Store build number (must increase for every upload)
         required: true
         default: '13'
+      runner:
+        description: Standard macOS runner pool
+        type: choice
+        required: true
+        default: macos-26
+        options:
+          - macos-26
+          - macos-26-intel
 
 permissions:
   contents: read
@@ -17,7 +25,7 @@ concurrency:
 
 jobs:
   archive-and-upload:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 45
     env:
       APP_BUNDLE_ID: com.gamedevplayable.ttte
