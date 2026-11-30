@@ -267,3 +267,6 @@ Build 10 checks: analyzer clean; seven focused gameplay/widget checks passed bef
 - Removed level-name text/data from the game, picker and accessibility labels; levels use numbers. Chapters remain for grouping, not individual level names.
 - No-scroll board sizing, win/loss popups, flat frosted ice, live banner mode/consent and all campaign rules/saves remain unchanged.
 - Seven gameplay/widget checks and temporary game/guide/picker rendering passed; phone checks cover 320×568, 390×844 and 430×932. Three real-font previews inspected. Temporary preview harness/screenshots/logs are removed after recording results. Native archive/Apple receipt follows.
+
+### Packaging correction before availability
+Build 11 uploaded but is superseded by build 12: explicitly bundle both local font license texts and register them with Flutter's license registry. Add a Licenses entry to the existing settings menu. This includes full attribution in the distributed app rather than relying on repository-only license files or font metadata URLs. Cartoon UI/gameplay/ad mode unchanged. Build 11 is not the final release receipt.

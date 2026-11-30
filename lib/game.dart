@@ -256,7 +256,12 @@ class _GameState extends State<Game> {
                                       PopupMenuButton<String>(
                                           tooltip: 'Settings and privacy',
                                           onSelected: (v) async {
-                                            if (v == 'choices') {
+                                            if (v == 'licenses') {
+                                              showLicensePage(
+                                                  context: context,
+                                                  applicationName:
+                                                      'Merge Routes');
+                                            } else if (v == 'choices') {
                                               await RouteAds.instance
                                                   .privacyChoices();
                                             } else {
