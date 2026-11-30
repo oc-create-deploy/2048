@@ -201,3 +201,11 @@ passed; all five compact guide screens and board/Hint/occupied-ice screens were
 inspected. Release web build passed47.3s. Completed local previews, solver probe
 and disposable build outputs removed. This is a local source commit only; no
 Apple upload, public listing change or new TestFlight build was performed.
+
+
+Final Hint interaction follow-up: tapping the already-selected source1 now keeps
+the suggested destination2/connector visible. The old handler cleared it during
+reselection, which made the normal two-tap interaction appear broken. The actual
+widget regression now taps1 then2 and verifies that Hint spends no move until2,
+then can supply the next hint. Analyzer and the targeted2s check passed. First
+build8 run was cancelled before upload; corrected source is the release target.

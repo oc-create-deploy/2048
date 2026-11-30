@@ -184,3 +184,11 @@ Run **Actions → TestFlight → Run workflow** and enter a build number higher 
   hints. Analyzer,17 focused checks,36 search comparisons and web build passed.
 - Last Apple upload7 verified COMPLETE; no build8 upload exists. Next1.1.0(8).
 - Native signing/upload, Apple processing and internal availability pending.
+
+
+Build8 final interaction correction: workflow46401882386 was intentionally
+cancelled during archive, BEFORE upload, after discovering that re-tapping Hint
+source1 cleared destination2. Source checks had passed; this was not an Apple
+upload failure. Added a source re-tap guard and an explicit tap1-then-tap2 UI
+regression; analyzer clean and focused check passed2s. Apple buildUploads still
+has no8, so build number8 is safe to reuse for the corrected source below.

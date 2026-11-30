@@ -106,6 +106,8 @@ class _GameState extends State<Game> {
 
   void tap(int p) {
     if (board.won(level) || board.moves >= level.budget) return;
+    // Hint already selects cell 1. Re-tapping it must not erase cell 2.
+    if (hinted != null && selected == p) return;
     final next = selected == null ? null : board.move(level, selected!, p);
     setState(() {
       cancelHint();

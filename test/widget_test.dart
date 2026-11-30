@@ -95,6 +95,10 @@ void main() {
     expect(find.byKey(const Key('hint-source')), findsOneWidget);
     expect(find.byKey(const Key('hint-destination')), findsOneWidget);
     expect(find.text('Moves  6'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('route-cell-0')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('hint-destination')), findsOneWidget);
+    expect(find.text('Moves  6'), findsOneWidget);
     await tester.tap(find.byKey(const Key('route-cell-3')));
     await tester.pumpAndSettle();
     expect(find.text('Moves  5'), findsOneWidget);
