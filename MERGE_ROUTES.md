@@ -50,7 +50,7 @@ No Apple upload or resubmission performed. Native iPhone/device QA, new release 
 Build 5 host release web build passed; disposable local build outputs and completed earlier UI screenshots removed after result inspection.
 
 
-## Campaign revision 3 — 2026-11-30 (source update, not uploaded)
+## Campaign revision 3 — 2026-11-30 (TestFlight build 6)
 
 ### Findings
 The build-5 ramp intentionally preserved twelve introductory layouts and a fixed
@@ -96,3 +96,11 @@ passed. Host-only hint probes on levels 2/3/13/36 returned legal shortest routes
 in 526/273/72/39ms; these timings are not iPhone performance claims. Screens for
 levels 3 (320px), 4 and 36 (390px) inspected. All completed disposable preview,
 search and web-build artifacts cleaned; source witnesses remain in tests.
+
+
+Revision 3 release completion: pushed release7db95cd and uploaded 1.1.0(6)
+through the existing signed macOS workflow. Apple VALID / IN_BETA_TESTING,
+existing internal group `inn` membership confirmed; build-specific beta notes
+updated. No external beta/App Store submission. Full release identity and receipt
+are in APP_STORE_RELEASE.md. The earlier no-upload boundary above describes only
+the local source-validation checkpoint.

@@ -122,3 +122,27 @@ Run **Actions → TestFlight → Run workflow** and enter a build number higher 
   `inn` retained. No App Store/external beta review submission authorized here.
 - Local checks and boundary are recorded in MERGE_ROUTES.md. Signed macOS build,
   Apple processing and internal group availability remain pending below.
+
+
+## Verified TestFlight build 6 — 2026-11-30
+
+- Campaign source `b091523`; release source `7db95cd20d8ed7d5468d50b3bd084ea17c4a51da`
+  pushed to main. Native workflow https://github.com/oc-create-deploy/2048/actions/runs/46388211150
+  succeeded in 5m06s: format/analyze/tests, distribution signing, archive/export,
+  and Apple upload. Bundle `com.gamedevplayable.ttte`, version 1.1.0 (6).
+- Upload receipt and build ID `f8411f59-f05d-483d-a832-3351f6d504b8`.
+  Apple upload COMPLETE, build VALID, encryption declaration false;
+  internal state IN_BETA_TESTING. Build present in existing `inn` internal group
+  with one existing tester. New installation on a tester's device not observed.
+- English build-specific beta notes updated for level-2 difficulty, ice/one-way
+  rules, variable targets and saved-unlock migration. No new tester invitations,
+  external beta review or App Store review submission.
+- Apple import took several minutes after upload success. Read
+  `/v1/apps/{app}/buildUploads`, then `/v1/buildUploads/{id}?include=build` to
+  distinguish delivery/import from build availability. The direct
+  `/buildUploads/{id}/build` relationship rejects GET; include is supported.
+- Non-blocking Apple SDK notice 90725: this archive uses iOS26.5; SDK27 becomes
+  required April2027. No current upload/processing errors. Existing deployment
+  credentials reused without changing signing or certificate/profile secrets.
+- Local disposable validation outputs were already cleaned; temporary API helper
+  removed after recording this result. Unrelated REVIEW_ANALYSIS.md preserved.
