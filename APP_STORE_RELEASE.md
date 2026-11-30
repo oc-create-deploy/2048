@@ -246,3 +246,11 @@ Candidate 1.1.0 (9): screen/terrain redesign, interactive onboarding, four revis
 
 ## Build 13 candidate — 2026-11-30
 Main menu/level selection; gameplay branding/overflow/coach removed; supplied rewarded unit gates one Hint/Undo per earned ad, never dismissal alone. Animated background, parallax, tiles/merges/gate/ice; Reduce Motion and existing saves preserved. Local analyzer and nine focused checks passed; motion/menu renders inspected. Native rewarded fill/completion remains device/provider-unverified; no live ads were exercised by local tests. Updated support/privacy pages published to existing Pages project. Final signed/Apple/group receipt follows.
+
+
+## Verified menu/reward/animation release — 1.1.0 (13), 2026-11-30
+- App source `ab161155f7285111a8a34d6873ffb790ece1c03f`; workflow runner fallback `3866edaac6e16b2aa93e3bc65aa16f95ffb0774e`, both pushed.
+- Workflow https://github.com/oc-create-deploy/2048/actions/runs/46475686253 succeeded on standard macos-26-intel: analyzer clean, 24 tests passed, signed archive/export and upload succeeded. ARM run 46473707661 was cancelled while unassigned, before any upload; not a source or Apple failure.
+- Apple upload/build `4ab61f97-947c-4267-891c-e016ebed2ee4`: COMPLETE/VALID; membership in existing internal group inn verified, internal state IN_BETA_TESTING. English notes updated. No external/public submission or new invitations. Only advisory90725 concerns April2027's future iOS27 SDK requirement; iOS26.5 upload accepted.
+- Main menu/level selection/Help; clean fixed gameplay; supplied production rewarded unit gates one Hint/Undo per earned reward; animated scenery, slides/merges/gates/ice. Saves/campaign unchanged. Support/privacy pages updated. Native device installation, ad fill and reward callback delivery unobserved; tests use injected outcomes, not live ads.
+- Temporary local renderer/screenshots/check outputs, build output and ASC helper/receipt removed after recording. Unrelated REVIEW_ANALYSIS.md preserved.
