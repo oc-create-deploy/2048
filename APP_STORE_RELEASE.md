@@ -2,9 +2,9 @@
 
 - Display/listing name: Merge Routes
 - Bundle ID retained: com.gamedevplayable.ttte
-- Candidate: 1.1.0 (3)
+- Candidate: 1.1.0 (6)
 - Release scope: internal TestFlight only, not App Review resubmission
-- Source acceptance: analyzer clean, 12 solvable levels, movement and phone widget tests passed, web release built. Native compile/upload checked by TestFlight CI.
+- Source acceptance: campaign revision 3, all 36 levels solvable; focused rules, migration and phone widget checks passed; web release built. Native signing/upload is checked by TestFlight CI.
 - Existing icon/launch artwork retained for this beta.
 
 ## Historical rejected 2048 release (not current candidate)
@@ -111,3 +111,14 @@ Run **Actions → TestFlight → Run workflow** and enter a build number higher 
 - Native complex hints run in an isolate; old in-progress redesigned board restarts, unlocked progress retained. First 12 layouts and tutorial saves unchanged.
 - Analyzer, 14 tests and release web build passed; macOS source validation, signed archive/export and upload passed. Beta notes updated; no external review or App Store submission.
 - Local disposable validation/build outputs cleaned after inspection; compact results retained here and in MERGE_ROUTES.md.
+
+
+## Build 6 release in progress — 2026-11-30
+
+- User explicitly authorized push and TestFlight deployment for campaign revision 3.
+- Campaign source b091523: harder progression from level 2, 35 distinct redesigned
+  layouts, goals through 2048, ice/one-way obstacles, mixed starts including 2.
+- Last Apple build verified as 5; next upload is 1.1.0 (6). Existing internal group
+  `inn` retained. No App Store/external beta review submission authorized here.
+- Local checks and boundary are recorded in MERGE_ROUTES.md. Signed macOS build,
+  Apple processing and internal group availability remain pending below.
