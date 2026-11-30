@@ -104,3 +104,38 @@ existing internal group `inn` membership confirmed; build-specific beta notes
 updated. No external beta/App Store submission. Full release identity and receipt
 are in APP_STORE_RELEASE.md. The earlier no-upload boundary above describes only
 the local source-validation checkpoint.
+
+
+## Arrow/ice boundary review — 2026-11-30 (local correction)
+
+Review of build6 found 20 ice placements at bends/dead ends with no straight
+through-route. The merge-only stopping rule made these effectively walls. No
+campaign arrow points outside the board or into a wall, but forcing the incoming
+slide direction to equal the arrow also prevented useful entry/turning at edges.
+
+Correction:
+- Ice may stop against a board edge, stone wall or currently locked gate, as well
+  as on a matching-tile merge. Interior ice with a clear onward cell still cannot
+  stop an empty slide. Row boundaries cannot wrap horizontally.
+- Tiles may enter an arrow from any direction. Departure (and straight traversal
+  through the arrow) must still follow its direction. Arrows pointing into solid
+  boundaries are rejected by the campaign content check.
+- Updated in-game help, spoken ice label and local store-description draft.
+- Existing boards, move budgets and campaignRevision3 saves are preserved; no
+  second progress reset. Some shortest paths are shorter now (e.g. level3:12,
+  level17:8, level36:10), so the old build6 exact-budget claim no longer applies
+  to every later level. Earlier harder floor plans/value chains remain intact.
+- All36 freshly solved with the actual corrected Dart engine and legal replay
+  within existing budgets; host solver times13ms–1.3s. Original build6 witnesses
+  remain legal and are retained explicitly as non-optimal content witnesses.
+
+Analyzer passed. Final focused movement/edge/gate/arrow/content/widget checks and
+release web build results recorded on completion below. No TestFlight upload for
+this correction; build6 still contains the previous movement rules.
+
+Final boundary-fix checks: analyzer clean; 12 focused engine/widget checks passed
+in8s, including corner/right/bottom ice, wall and gate stops, open-gate
+through-sliding, side-entry arrows and constrained departure. Release web build
+passed42.8s. Independent corrected-engine search solved and replayed every level;
+no new board layout, budget or save-revision change. Completed disposable solver
+and build outputs removed after inspection. Correction committed locally only.

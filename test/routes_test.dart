@@ -12,6 +12,11 @@ void main() {
         expect(level.tiles.values.reduce((a, b) => a + b), level.target);
         expect(level.tiles.keys.any(level.walls.contains), isFalse);
       }
+      for (final arrow in level.directions.entries) {
+        expect(level.canStep(arrow.key, arrow.value), isTrue,
+            reason: 'Level ${n + 1}: arrow must not point into a wall or edge');
+      }
+      expect(level.ice.every(level.path.contains), isTrue);
       var state = RouteState(Map.of(level.tiles), 0);
       final solution = routeSolutions[n];
       expect(solution, isNotNull, reason: 'Level ${n + 1}');
@@ -37,6 +42,38 @@ void main() {
     expect(const RouteState({3: 64}, 0).move(arrow, 3, 0), isNull);
     expect(const RouteState({2: 64}, 0).move(arrow, 2, 1), isNull);
     expect(state.move(arrow, 0, 30), isNull);
+  });
+
+  test(
+      'edge ice stops safely and arrows accept entry before enforcing departure',
+      () {
+    const rim = RouteLevel([0, 1, 2, 3, 4, 9], {0: 32}, 8, null, 64, {4});
+    const start = RouteState({0: 32}, 0);
+    final onRim = start.move(rim, 0, 4)!;
+    expect(onRim.tiles[4], 32); // Column 4 must not wrap to column 0.
+    expect(onRim.move(rim, 4, 0), isNotNull);
+    const corner = RouteLevel([0, 1, 2, 5, 10], {2: 32}, 8, null, 64, {0});
+    final atCorner = const RouteState({2: 32}, 0).move(corner, 2, 0)!;
+    expect(atCorner.move(corner, 0, 5), isNotNull);
+    const wall = RouteLevel([0, 1, 2, 5], {0: 32}, 8, null, 64, {2});
+    expect(start.move(wall, 0, 2), isNotNull);
+    const gate = RouteLevel([0, 1, 2, 3, 4], {0: 32}, 8, 3, 64, {2});
+    expect(start.move(gate, 0, 2), isNotNull);
+    expect(const RouteState({0: 64}, 0).move(gate, 0, 2), isNull);
+    expect(const RouteState({0: 64}, 0).move(gate, 0, 4)!.won(gate), isTrue);
+    const bottom =
+        RouteLevel([4, 9, 14, 19, 24, 29, 28], {9: 32}, 8, null, 64, {29});
+    final atBottom = const RouteState({9: 32}, 0).move(bottom, 9, 29)!;
+    expect(atBottom.move(bottom, 29, 24), isNotNull);
+    const arrow =
+        RouteLevel([1, 2, 3, 4, 0], {3: 32}, 8, null, 64, {}, {4: -1});
+    final entered = const RouteState({3: 32}, 0).move(arrow, 3, 4)!;
+    expect(entered.move(arrow, 4, 3), isNotNull);
+    const turn = RouteLevel([0, 1, 2, 6, 7], {6: 32}, 8, null, 64, {}, {1: 1});
+    final atArrow = const RouteState({6: 32}, 0).move(turn, 6, 1)!;
+    expect(atArrow.move(turn, 1, 2), isNotNull);
+    expect(atArrow.move(turn, 1, 0), isNull);
+    expect(const RouteState({0: 32}, 0).move(turn, 0, 2), isNotNull);
   });
 
   test('walls, gates, diagonal movement and unequal merges are blocked', () {

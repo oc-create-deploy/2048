@@ -375,7 +375,7 @@ class _GameState extends State<Game> {
                     : value != null
                         ? 'Tile $value'
                         : level.ice.contains(p)
-                            ? 'Ice: slide through, or merge to stop'
+                            ? 'Ice: slide through; stop at a wall, edge, gate or merge'
                             : level.directions.containsKey(p)
                                 ? 'One-way route'
                                 : 'Empty cell',
@@ -507,7 +507,7 @@ class _GameState extends State<Game> {
         builder: (context) => AlertDialog(
                 title: const Text('Find your route'),
                 content: const Text(
-                    'Tap one tile, then a destination in the same row or column. You can slide any distance along a clear path.\n\nEqual tiles merge. No new tiles spawn. Stone walls block the route. Each level has its own target (shown below the board). Gates open when that target exists; only the target tile enters the exit.\n\nSnowflakes mark ice: slide through it, or merge there to stop. Gold arrows are one-way: enter and leave only in the arrow direction.\n\nReach the exit before the move budget runs out. Undo is unlimited. Hints highlight the next step of a shortest remaining solution.'),
+                    'Tap one tile, then a destination in the same row or column. You can slide any distance along a clear path.\n\nEqual tiles merge. No new tiles spawn. Stone walls block the route. Each level has its own target (shown below the board). Gates open when that target exists; only the target tile enters the exit.\n\nSnowflakes mark ice: slide through it until a wall, board edge or locked gate, or merge there to stop. Gold arrows allow entry from any side; leave only in the arrow direction. A slide crossing an arrow must follow it.\n\nReach the exit before the move budget runs out. Undo is unlimited. Hints highlight the next step of a shortest remaining solution.'),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(context),

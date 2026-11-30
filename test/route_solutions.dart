@@ -1,4 +1,5 @@
-// Content witnesses, independently found by breadth-first search.
+// Build-6 solution witnesses. Still legal after the boundary-rule fix;
+// they are not necessarily shortest under the more permissive current rules.
 const routeSolutions = <List<(int, int)>>[
   [(0, 3), (3, 4), (4, 29)],
   [
