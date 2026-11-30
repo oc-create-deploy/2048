@@ -14,13 +14,13 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(GameApp(progress: MemoryProgress()));
-    expect(find.text('MERGE ROUTES'), findsOneWidget);
-    expect(find.text('Moves  6'), findsOneWidget);
+    expect(find.text('Merge Routes'), findsOneWidget);
+    expect(find.text('6'), findsOneWidget);
     await tester.tap(find.text('16').first);
     await tester.pumpAndSettle();
     await tester.tap(find.text('16').last);
     await tester.pumpAndSettle();
-    expect(find.text('Moves  5'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(find.text('16'), findsNWidgets(2));
@@ -35,11 +35,13 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(GameApp(progress: MemoryProgress()));
     for (var n = 0; n < 3; n++) {
-      expect(find.text('Merge ${routeLevels[n].target}. Reach the exit.'),
+      expect(find.text('Make ${routeLevels[n].target} · reach EXIT'),
           findsOneWidget);
       for (final step in routeSolutions[n]) {
+        await tester.ensureVisible(find.byKey(Key('route-cell-${step.$1}')));
         await tester.tap(find.byKey(Key('route-cell-${step.$1}')));
         await tester.pumpAndSettle();
+        await tester.ensureVisible(find.byKey(Key('route-cell-${step.$2}')));
         await tester.tap(find.byKey(Key('route-cell-${step.$2}')));
         await tester.pumpAndSettle();
       }
@@ -49,6 +51,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
+    await tester.ensureVisible(find.byTooltip('How to play'));
     await tester.tap(find.byTooltip('How to play'));
     await tester.pumpAndSettle();
     expect(find.byType(RouteGuide), findsOneWidget);
@@ -66,23 +69,42 @@ void main() {
     await tester.pumpWidget(GameApp(progress: progress));
     await tester.pumpAndSettle();
     expect(find.byType(RouteGuide), findsOneWidget);
-    for (var n = 0; n < 5; n++) {
+    for (var n = 0; n < 4; n++) {
       expect(find.byKey(Key('guide-image-$n')), findsOneWidget);
-      await tester.tap(find.text(n == 4 ? 'Start playing' : 'Next'));
+      // Practice uses live rules without changing the player's saved campaign.
+      final steps = n == 2
+          ? [(12, 7), (7, 9), (9, 14)]
+          : n == 1
+              ? [(5, 9), (9, 14)]
+              : [(5, 8), (8, 9), (9, 14)];
+      for (final step in steps) {
+        final from = find.byKey(Key('lesson-$n-${step.$1}'));
+        final to = find.byKey(Key('lesson-$n-${step.$2}'));
+        await tester.ensureVisible(from);
+        await tester.tap(from);
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(to);
+        await tester.tap(to);
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Route clear. That’s the idea!'), findsOneWidget);
+      expect(progress.get('moves'), 0);
+      await tester.tap(find.text(n == 3 ? 'Start playing' : 'Next lesson'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     }
-    expect(progress.get('onboardingRevision'), 1);
+    expect(progress.get('onboardingRevision'), routeGuideRevision);
     expect(find.byType(RouteGuide), findsNothing);
     await tester.pumpWidget(GameApp(key: UniqueKey(), progress: progress));
     await tester.pumpAndSettle();
     expect(find.byType(RouteGuide), findsNothing);
+    await tester.ensureVisible(find.byTooltip('How to play'));
     await tester.tap(find.byTooltip('How to play'));
     await tester.pumpAndSettle();
     expect(find.byType(RouteGuide), findsOneWidget);
     await tester.tap(find.text('Close'));
     await tester.pumpAndSettle();
-    expect(find.text('Moves  6'), findsOneWidget);
+    expect(find.text('6'), findsOneWidget);
   });
 
   testWidgets(
@@ -94,14 +116,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('hint-source')), findsOneWidget);
     expect(find.byKey(const Key('hint-destination')), findsOneWidget);
-    expect(find.text('Moves  6'), findsOneWidget);
+    expect(find.text('6'), findsOneWidget);
     await tester.tap(find.byKey(const Key('route-cell-0')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('hint-destination')), findsOneWidget);
-    expect(find.text('Moves  6'), findsOneWidget);
+    expect(find.text('6'), findsOneWidget);
     await tester.tap(find.byKey(const Key('route-cell-3')));
     await tester.pumpAndSettle();
-    expect(find.text('Moves  5'), findsOneWidget);
+    expect(find.text('5'), findsOneWidget);
     await tester.tap(find.text('Hint'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('hint-destination')), findsOneWidget);
@@ -122,8 +144,8 @@ void main() {
       await tester.pumpWidget(GameApp(progress: MemoryProgress()));
       await tester.pumpAndSettle();
       final area = tester.getSize(find.byKey(const Key('play-area')));
-      expect(area.width,
-          greaterThanOrEqualTo(size.width == 320 ? 260 : size.width - 40));
+      expect(area.width, greaterThanOrEqualTo(260));
+      expect(area.width, lessThanOrEqualTo(size.width - 32));
       await tester.ensureVisible(find.text('Hint'));
       await tester.tap(find.text('Hint'));
       await tester.pumpAndSettle();

@@ -35,11 +35,11 @@ class RouteLevel {
 // Authored branching routes. Level 1 teaches merging; level 2 starts the challenge.
 final routeLevels = <RouteLevel>[
   const RouteLevel([0, 1, 2, 3, 4, 9, 14, 19, 24, 29], {0: 16, 3: 16}, 6),
-  // 2: shortest 9, target 64; ordered chain and constrained routing.
+  // 2: two-lane loops, staging pockets and deliberate merge ordering.
   const RouteLevel(
-      [4, 6, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22, 25, 27, 28, 29],
-      {4: 4, 11: 4, 15: 8, 21: 16, 27: 32},
-      10,
+      [0, 1, 2, 5, 7, 10, 11, 12, 13, 14, 16, 19, 21, 22, 23, 24, 26, 29],
+      {2: 4, 13: 4, 0: 8, 7: 16, 1: 32},
+      12,
       null,
       64,
       {},
@@ -137,15 +137,15 @@ final routeLevels = <RouteLevel>[
       256,
       {9, 12, 24},
       {19: 5}),
-  // 20: shortest 11, target 512; ordered chain and constrained routing.
+  // 20: two-lane loops, staging pockets and deliberate merge ordering.
   const RouteLevel(
-      [4, 8, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 27, 29],
-      {4: 32, 12: 32, 11: 64, 9: 128, 23: 256},
-      11,
-      null,
+      [4, 3, 2, 9, 7, 14, 13, 12, 11, 10, 18, 15, 23, 22, 21, 20, 28, 25],
+      {2: 32, 15: 32, 14: 64, 9: 128, 10: 256},
+      14,
+      20,
       512,
-      {13, 21, 22},
-      {}),
+      {13, 12},
+      {7: 5}),
   // 21: shortest 10, target 512; ordered chain and constrained routing.
   const RouteLevel(
       [0, 3, 5, 7, 8, 9, 10, 11, 12, 15, 16, 17, 20, 22, 25, 26, 27, 4],
@@ -191,15 +191,15 @@ final routeLevels = <RouteLevel>[
       512,
       {1, 14, 19},
       {}),
-  // 26: shortest 10, target 1024; ordered chain and constrained routing.
+  // 26: two-lane loops, staging pockets and deliberate merge ordering.
   const RouteLevel(
-      [3, 4, 5, 6, 7, 8, 11, 12, 13, 16, 18, 21, 22, 23, 24, 0],
-      {6: 64, 18: 64, 24: 128, 3: 256, 13: 512},
-      11,
-      null,
+      [25, 26, 27, 20, 22, 15, 16, 17, 18, 19, 11, 14, 6, 7, 8, 9, 1, 4],
+      {14: 64, 27: 64, 18: 128, 25: 256, 19: 512},
+      14,
+      9,
       1024,
-      {7, 8, 16},
-      {}),
+      {16, 17},
+      {22: -5}),
   // 27: shortest 12, target 1024; ordered chain and constrained routing.
   const RouteLevel(
       [0, 1, 2, 6, 7, 9, 11, 12, 14, 16, 17, 19, 22, 24, 27, 28, 29, 4],
@@ -245,15 +245,15 @@ final routeLevels = <RouteLevel>[
       1024,
       {11, 13, 15, 22},
       {}),
-  // 32: shortest 12, target 2048; ordered chain and constrained routing.
+  // 32: two-lane loops, staging pockets and deliberate merge ordering.
   const RouteLevel(
-      [4, 9, 13, 14, 16, 17, 18, 19, 21, 23, 25, 26, 27, 28, 29],
-      {25: 128, 14: 128, 9: 256, 13: 512, 23: 1024},
-      12,
-      null,
+      [29, 28, 27, 24, 22, 19, 18, 17, 16, 15, 13, 10, 8, 7, 6, 5, 3, 0],
+      {8: 128, 28: 128, 19: 256, 15: 512, 16: 1024},
+      11,
+      5,
       2048,
-      {4, 17, 26, 27},
-      {}),
+      {18, 17},
+      {22: -5}),
   // 33: shortest 10, target 2048; ordered chain and constrained routing.
   const RouteLevel(
       [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 22, 26, 27, 25],
@@ -406,11 +406,15 @@ List<(int, int)>? solveRoute(RouteLevel level, RouteState start,
   return null;
 }
 
-const campaignRevision = 3;
+const campaignRevision = 4;
+const revisedRoutes4 = {1, 19, 25, 31};
+bool needsRouteReset(int index, int revision) =>
+    (index >= 1 && revision < 3) ||
+    (revision < 4 && revisedRoutes4.contains(index));
 RouteState restoreRouteState(
     int index, Map<int, int>? savedTiles, int moves, int savedRevision) {
   final level = routeLevels[index];
-  if (savedTiles == null || (index >= 1 && savedRevision < campaignRevision)) {
+  if (savedTiles == null || needsRouteReset(index, savedRevision)) {
     return RouteState(Map.of(level.tiles), 0);
   }
   return RouteState(Map.of(savedTiles), moves);

@@ -1,4 +1,5 @@
 import 'package:hive/hive.dart';
+import 'package:flutter_2048/route_guide.dart';
 import 'package:flutter_2048/routes_model.dart';
 
 class MemoryProgress implements Box<dynamic> {
@@ -6,7 +7,7 @@ class MemoryProgress implements Box<dynamic> {
   MemoryProgress(
       {bool seen = true, int level = 0, int moves = 0, Map<int, int>? board})
       : data = {
-          'onboardingRevision': seen ? 1 : 0,
+          'onboardingRevision': seen ? routeGuideRevision : 0,
           'level': level,
           'unlocked': 35,
           'campaignRevision': campaignRevision,

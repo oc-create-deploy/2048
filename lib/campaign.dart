@@ -1,0 +1,56 @@
+import 'package:flutter/material.dart';
+
+const routeNames = [
+  'First Merge',
+  'Split Trail',
+  'Frostbound Bend',
+  'Amber Crossing',
+  'Side Canyon',
+  'Glass Corner',
+  'Two Rivers',
+  'Cold Switchback',
+  'Lantern Fork',
+  'Narrow Passage',
+  'Stone Orchard',
+  'Northbound',
+  'Hidden Junction',
+  'Twin Bridges',
+  'Loop of Pines',
+  'Golden Drift',
+  'Moonlit Turn',
+  'Crystal Bend',
+  'Broken Bridge',
+  'Three-Way Trail',
+  'Frozen Causeway',
+  'Amber Lock',
+  'Long Crossing',
+  'Winding Rift',
+  'Silver Ridge',
+  'Deep Current',
+  'Hanging Bridge',
+  'Frozen Steps',
+  'Narrow Summit',
+  'Golden Spine',
+  'Skyline Gate',
+  'Aurora Run',
+  'The Crosswind',
+  'Glass Labyrinth',
+  'Summit Circuit',
+  'The Last Route',
+];
+const chapterNames = [
+  'LOWLAND TRAILS',
+  'FROZEN WOODS',
+  'AMBER CANYON',
+  'RIVER CROSSINGS',
+  'SILVER SUMMIT',
+  'AURORA PATHS'
+];
+const chapterColors = [
+  Color(0xff7fe4c4),
+  Color(0xffa7ddeb),
+  Color(0xffedc27c),
+  Color(0xff8acccc),
+  Color(0xffc7d3de),
+  Color(0xffc0afe7)
+];

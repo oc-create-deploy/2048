@@ -22,7 +22,7 @@ class GameApp extends StatelessWidget {
             brightness: Brightness.dark,
             useMaterial3: true,
             scaffoldBackgroundColor: const Color(0xff001923),
-            colorSchemeSeed: const Color(0xff49eff1)),
+            colorSchemeSeed: const Color(0xff9fcbb8)),
         home: Game(progress: progress),
       );
 }

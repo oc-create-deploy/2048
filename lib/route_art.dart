@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
-const iceTerrainColors = [Color(0xffa9efff), Color(0xff207caa)];
-const arrowTerrainColors = [Color(0xffffdc85), Color(0xffac671f)];
+const iceTerrainColors = [Color(0xffb9dfe9), Color(0xff6cabc3)];
+const arrowTerrainColors = [Color(0xffefdbaf), Color(0xffc9a469)];
 IconData routeDirectionIcon(int direction) => const {
       1: Icons.arrow_forward_rounded,
       -1: Icons.arrow_back_rounded,
@@ -31,12 +31,13 @@ class TerrainArtwork extends StatelessWidget {
                           : const Color(0xff633805),
                       borderRadius: BorderRadius.circular(5),
                       border: Border.all(color: Colors.white70)),
-                  child: Icon(
-                      isIce ? Icons.ac_unit : routeDirectionIcon(direction!),
-                      size: 12,
-                      color: isIce
-                          ? const Color(0xffd6fbff)
-                          : const Color(0xffffdc85)))),
+                  child: isIce
+                      ? const SizedBox(
+                          width: 13,
+                          height: 13,
+                          child: CustomPaint(painter: IceCrystalPainter()))
+                      : Icon(routeDirectionIcon(direction!),
+                          size: 12, color: const Color(0xffffdc85)))),
       ]));
 }
 
@@ -47,48 +48,43 @@ class TerrainPatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
-    final stroke = Paint()
-      ..color = Colors.white.withValues(alpha: occupied ? .18 : .48)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4;
     if (isIce) {
-      for (final x in [.12, .53, .84]) {
-        final p = Path()
-          ..moveTo(w * x, 0)
-          ..lineTo(w * (x - .09), h * .24)
-          ..lineTo(w * (x + .10), h * .48)
-          ..lineTo(w * (x - .13), h * .73)
-          ..lineTo(w * x, h);
-        canvas.drawPath(p, stroke);
-      }
+      final rim = RRect.fromRectAndRadius(
+          Rect.fromLTWH(3, 3, w - 6, h - 6), const Radius.circular(7));
+      canvas.drawRRect(
+          rim,
+          Paint()
+            ..color = const Color(0xffe4fbff)
+                .withValues(alpha: occupied ? 0.12 : 0.18));
+      canvas.drawLine(
+          const Offset(7, 5),
+          Offset(w - 8, 5),
+          Paint()
+            ..color = Colors.white.withValues(alpha: .7)
+            ..strokeWidth = 1.2);
+      canvas.drawPath(
+          Path()
+            ..moveTo(w * .08, h * .13)
+            ..lineTo(w * .34, h * .08)
+            ..lineTo(w * .08, h * .4)
+            ..close(),
+          Paint()..color = Colors.white.withValues(alpha: .22));
       if (!occupied) {
-        final snow = Paint()
-          ..color = const Color(0xffe9ffff)
-          ..strokeWidth = 2.8
-          ..strokeCap = StrokeCap.round;
-        final center = Offset(w / 2, h / 2), radius = math.min(w, h) * .29;
-        for (var i = 0; i < 6; i++) {
-          final angle = i * math.pi / 3,
-              arm = Offset(math.cos(angle), math.sin(angle));
-          final tip = center + arm * radius;
-          canvas.drawLine(center, tip, snow);
-          for (final side in [-1, 1]) {
-            final branch = Offset(math.cos(angle + side * math.pi / 3),
-                math.sin(angle + side * math.pi / 3));
-            canvas.drawLine(center + arm * radius * .65,
-                center + arm * radius * .65 - branch * radius * .25, snow);
-          }
-        }
+        final side = math.min(w, h) * .70;
+        canvas.save();
+        canvas.translate((w - side) / 2, (h - side) / 2);
+        const IceCrystalPainter().paint(canvas, Size.square(side));
+        canvas.restore();
       }
     } else {
       final outline = Paint()
         ..color =
             const Color(0xff583605).withValues(alpha: occupied ? .12 : .25)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2;
+        ..strokeWidth = 1;
       canvas.drawRRect(
           RRect.fromRectAndRadius(
-              Rect.fromLTWH(4, 4, w - 8, h - 8), const Radius.circular(5)),
+              Rect.fromLTWH(3, 3, w - 6, h - 6), const Radius.circular(5)),
           outline);
       if (!occupied) {
         canvas.save();
@@ -285,4 +281,77 @@ class _GuidePainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GuidePainter old) => old.page != page;
+}
+
+class IceCrystalPainter extends CustomPainter {
+  const IceCrystalPainter();
+  @override
+  void paint(Canvas c, Size s) {
+    final w = s.width, h = s.height;
+    final top = Path()
+      ..moveTo(w * .5, h * .10)
+      ..lineTo(w * .91, h * .32)
+      ..lineTo(w * .5, h * .55)
+      ..lineTo(w * .09, h * .32)
+      ..close();
+    final left = Path()
+      ..moveTo(w * .09, h * .32)
+      ..lineTo(w * .5, h * .55)
+      ..lineTo(w * .5, h * .93)
+      ..lineTo(w * .09, h * .70)
+      ..close();
+    final right = Path()
+      ..moveTo(w * .5, h * .55)
+      ..lineTo(w * .91, h * .32)
+      ..lineTo(w * .91, h * .70)
+      ..lineTo(w * .5, h * .93)
+      ..close();
+    c.drawPath(
+        left,
+        Paint()
+          ..shader = const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xffd4f7ff), Color(0xff6daecb)])
+              .createShader(Offset.zero & s));
+    c.drawPath(
+        right,
+        Paint()
+          ..shader = const LinearGradient(
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                  colors: [Color(0xff8acde3), Color(0xff4388ad)])
+              .createShader(Offset.zero & s));
+    c.drawPath(
+        top,
+        Paint()
+          ..shader = const LinearGradient(
+                  colors: [Color(0xfff0fdff), Color(0xffa1dcec)])
+              .createShader(Offset.zero & s));
+    final edge = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(.7, w * .025)
+      ..color = const Color(0xfff0fdff).withValues(alpha: .85);
+    c.drawPath(top, edge);
+    c.drawLine(Offset(w * .5, h * .55), Offset(w * .5, h * .93), edge);
+    c.drawPath(
+        Path()
+          ..moveTo(w * .18, h * .42)
+          ..lineTo(w * .29, h * .49)
+          ..lineTo(w * .29, h * .69),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(1, w * .045)
+          ..strokeCap = StrokeCap.round
+          ..color = Colors.white.withValues(alpha: .6));
+    c.drawLine(
+        Offset(w * .67, h * .58),
+        Offset(w * .82, h * .49),
+        Paint()
+          ..color = Colors.white.withValues(alpha: .26)
+          ..strokeWidth = math.max(1, w * .05));
+  }
+
+  @override
+  bool shouldRepaint(IceCrystalPainter old) => false;
 }

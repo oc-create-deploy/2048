@@ -6,7 +6,7 @@ on:
       build_number:
         description: App Store build number (must increase for every upload)
         required: true
-        default: '8'
+        default: '9'
 
 permissions:
   contents: read
@@ -96,6 +96,7 @@ jobs:
         run: >-
           flutter build ipa --release
           --build-name 1.1.0
+          --dart-define=MERGE_TEST_ADS=true
           --build-number "${{ inputs.build_number }}"
           --export-options-plist "$RUNNER_TEMP/ExportOptions.plist"
 

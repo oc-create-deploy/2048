@@ -216,3 +216,7 @@ has no8, so build number8 is safe to reuse for the corrected source below.
   retained; unrelated REVIEW_ANALYSIS.md remains untouched.
 - Standing user instruction: future completed authorized Merge Routes changes
   include push and internal TestFlight deployment without routine re-confirmation.
+
+## Merge Routes build 9 candidate — 2026-11-30
+
+Candidate 1.1.0 (9): screen/terrain redesign, interactive onboarding, four revised routes and iOS AdMob banner/UMP integration. Supplied publisher IDs configured; signed internal beta intentionally uses Google test banners via `MERGE_TEST_ADS=true`. Live advertising fill and privacy presentation need native device/provider verification. Current release does not submit a public version; review App Store SDK data labels and AdMob privacy messages before a public submission. See MERGE_ROUTES.md for implementation, save migration and validation scope. Final signed/Apple/group receipt follows after verification.

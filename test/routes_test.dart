@@ -103,6 +103,10 @@ void main() {
     final tutorial = restoreRouteState(0, old, 2, 1);
     expect(tutorial.tiles, old);
     expect(tutorial.moves, 2);
+    final unchanged = restoreRouteState(12, old, 3, 3);
+    expect(unchanged.tiles, old);
+    final revised = restoreRouteState(19, old, 3, 3);
+    expect(revised.tiles, routeLevels[19].tiles);
     final current = restoreRouteState(12, old, 3, campaignRevision);
     expect(current.tiles, old);
     expect(current.moves, 3);
