@@ -14,3 +14,5 @@ Stone walls turn each board into a routing challenge. Locked gates open when you
 • Offline play, with no accounts, ads or in-app purchases
 
 Take your time, read the board, and find your route.
+
+The illustrated first-launch guide explains the rules with clear examples and can be reopened from Help. Bright ice and one-way surfaces stay visible beneath tiles; numbered hints show exactly which move to make.

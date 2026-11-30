@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'routes_model.dart';
+import 'route_art.dart';
+import 'route_guide.dart';
+import 'route_hints.dart';
 
 const aqua = Color(0xff63f9ed);
 const ice = Color(0xffc9eff9);
@@ -19,7 +22,8 @@ class _GameState extends State<Game> {
   late RouteState board;
   final history = <RouteState>[];
   int? selected, hinted;
-  bool hintBusy = false;
+  bool hintBusy = false, guideShowing = false;
+  int hintRequest = 0;
   String message = 'Tap a tile, then a clear cell in its row or column.';
   RouteLevel get level => routeLevels[index];
   @override
@@ -43,6 +47,38 @@ class _GameState extends State<Game> {
           'This route has been redesigned. Your unlocked levels are preserved.';
       save();
     }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          (widget.progress?.get('onboardingRevision', defaultValue: 0)
+                      as int? ??
+                  0) <
+              routeGuideRevision) {
+        showGuide(firstLaunch: true);
+      }
+    });
+  }
+
+  void cancelHint() {
+    hintRequest++;
+    hintBusy = false;
+  }
+
+  Future<void> showGuide({bool firstLaunch = false}) async {
+    if (guideShowing || !mounted) return;
+    guideShowing = true;
+    try {
+      final completed = await showDialog<bool>(
+          context: context,
+          barrierDismissible: !firstLaunch,
+          builder: (_) => RouteGuide(firstLaunch: firstLaunch));
+      if (firstLaunch && completed == true) {
+        await widget.progress?.put('onboardingRevision', routeGuideRevision);
+      }
+    } catch (_) {
+      // A storage failure may show the guide again; it must not block play.
+    } finally {
+      guideShowing = false;
+    }
   }
 
   void save() {
@@ -57,6 +93,7 @@ class _GameState extends State<Game> {
 
   void load(int n) {
     setState(() {
+      cancelHint();
       index = n;
       board = RouteState(Map.of(level.tiles), 0);
       history.clear();
@@ -71,6 +108,7 @@ class _GameState extends State<Game> {
     if (board.won(level) || board.moves >= level.budget) return;
     final next = selected == null ? null : board.move(level, selected!, p);
     setState(() {
+      cancelHint();
       hinted = null;
       if (next != null) {
         history.add(board);
@@ -95,35 +133,63 @@ class _GameState extends State<Game> {
   }
 
   Future<void> hint() async {
-    if (hintBusy) return;
-    final snapshot = board;
-    final snapshotIndex = index;
-    setState(() {
-      hintBusy = true;
-      message = 'Finding the shortest route…';
-    });
-    final path = level.tiles.length > 3
-        ? await compute(_solveHint, (level, snapshot))
-        : solveRoute(level, snapshot);
-    if (!mounted) return;
-    if (snapshotIndex != index || !identical(snapshot, board)) {
-      setState(() {
-        hintBusy = false;
-      });
+    if (hintBusy || board.won(level)) return;
+    if (board.moves >= level.budget) {
+      setState(() =>
+          message = 'Out of moves. Undo or Restart, then ask for a hint.');
       return;
     }
-
+    final snapshot = board, snapshotIndex = index;
+    final request = ++hintRequest;
     setState(() {
-      hintBusy = false;
-      if (path == null || path.isEmpty) {
-        message = 'No route remains. Undo or restart to try another path.';
-      } else {
-        selected = path.first.$1;
-        hinted = path.first.$2;
-        message =
-            'Slide the glowing tile to the arrow. ${path.length} moves to the exit.';
-      }
+      hintBusy = true;
+      message = 'Finding a route…';
+      hinted = null;
     });
+    try {
+      var path = cachedRouteHint(snapshotIndex, snapshot);
+      String status = 'found';
+      if (path == null) {
+        await WidgetsBinding.instance.endOfFrame;
+        if (!mounted || request != hintRequest) return;
+        final result = await compute(
+                solveHintPayload, routeHintPayload(snapshotIndex, snapshot))
+            .timeout(const Duration(seconds: 6));
+        status = result['status'] as String;
+        final raw = result['path'] as List?;
+        path = raw?.map((p) => ((p as List)[0] as int, p[1] as int)).toList();
+      }
+      if (!mounted ||
+          request != hintRequest ||
+          snapshotIndex != index ||
+          !identical(snapshot, board)) {
+        return;
+      }
+      setState(() {
+        if (status == 'limited') {
+          message = 'That route is complex. Undo a move or retry Hint.';
+        } else if (status == 'error') {
+          message = 'Hint could not load. Tap Hint to retry.';
+        } else if (path == null || path.isEmpty) {
+          message = 'No winning route remains. Undo your last move or Restart.';
+        } else {
+          final step = path.first;
+          if (snapshot.move(level, step.$1, step.$2) == null) {
+            message = 'The board changed. Tap Hint again.';
+            return;
+          }
+          selected = step.$1;
+          hinted = step.$2;
+          message = 'Hint: move 1 to 2. ${path.length} moves to the exit.';
+        }
+      });
+    } catch (_) {
+      if (mounted && request == hintRequest) {
+        setState(() => message = 'Hint could not load. Tap Hint to retry.');
+      }
+    } finally {
+      if (mounted && request == hintRequest) setState(() => hintBusy = false);
+    }
   }
 
   Widget label(String s, double size, {Color color = ice}) => FittedBox(
@@ -158,7 +224,7 @@ class _GameState extends State<Game> {
               math.max(
                   260.0,
                   (viewport.maxHeight -
-                          (viewport.maxHeight < 650 ? 266 : 246)) /
+                          (viewport.maxHeight < 650 ? 282 : 262)) /
                       1.2));
           final gridWidth = boardWidth - 18;
           final gridHeight = ((gridWidth - 32) / 5) * 6 + 40;
@@ -255,7 +321,26 @@ class _GameState extends State<Game> {
                                                       painter: _ArrowPainter(
                                                           selected!, hinted!))),
                                           ])))),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 6),
+                          const Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(Icons.ac_unit,
+                                    size: 15, color: Color(0xffa9efff)),
+                                Text(' ICE   ',
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xffa9efff),
+                                        fontWeight: FontWeight.bold)),
+                                Icon(Icons.arrow_forward_rounded,
+                                    size: 17, color: Color(0xffffdc85)),
+                                Text(' ONE-WAY',
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xffffdc85),
+                                        fontWeight: FontWeight.bold)),
+                              ]),
+                          const SizedBox(height: 5),
                           Container(
                               width: double.infinity,
                               height: 34,
@@ -289,6 +374,7 @@ class _GameState extends State<Game> {
                                     ? null
                                     : () {
                                         setState(() {
+                                          cancelHint();
                                           board = history.removeLast();
                                           selected = null;
                                           hinted = null;
@@ -300,7 +386,9 @@ class _GameState extends State<Game> {
                             control(
                                 'Restart', Icons.refresh, () => load(index)),
                             const SizedBox(width: 12),
-                            control('Hint', Icons.lightbulb_outline,
+                            control(
+                                hintBusy ? 'Thinking…' : 'Hint',
+                                Icons.lightbulb_outline,
                                 board.won(level) || hintBusy ? null : hint),
                           ]),
                           if (board.won(level))
@@ -338,11 +426,18 @@ class _GameState extends State<Game> {
                       child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(icon,
-                                size: 27,
-                                color: title == 'Hint'
-                                    ? const Color(0xffffdf65)
-                                    : ice),
+                            if (title == 'Thinking…')
+                              const SizedBox(
+                                  width: 24,
+                                  height: 24,
+                                  child:
+                                      CircularProgressIndicator(strokeWidth: 2))
+                            else
+                              Icon(icon,
+                                  size: 27,
+                                  color: title == 'Hint'
+                                      ? const Color(0xffffdf65)
+                                      : ice),
                             label(title, 18)
                           ]))))));
   List<Color> _tileColors(int value) {
@@ -362,6 +457,9 @@ class _GameState extends State<Game> {
         gate = p == level.gate && !board.gateOpen(level),
         exit = p == level.exit,
         active = p == selected,
+        isIce = level.ice.contains(p),
+        direction = level.directions[p],
+        destination = p == hinted,
         value = board.tiles[p];
     final legal = selected != null && board.move(level, selected!, p) != null;
     return Semantics(
@@ -373,7 +471,7 @@ class _GameState extends State<Game> {
                 : exit
                     ? 'Exit ${level.target}'
                     : value != null
-                        ? 'Tile $value'
+                        ? 'Tile $value${isIce ? ' on ice' : direction != null ? ' on a one-way arrow' : ''}'
                         : level.ice.contains(p)
                             ? 'Ice: slide through; stop at a wall, edge, gate or merge'
                             : level.directions.containsKey(p)
@@ -396,44 +494,47 @@ class _GameState extends State<Game> {
                                     const Color(0xff096d79),
                                     const Color(0xff00343e)
                                   ]
-                                : value != null
-                                    ? _tileColors(value)
-                                    : [
-                                        const Color(0xff042b3c),
-                                        const Color(0xff001b29)
-                                      ]),
+                                : isIce
+                                    ? iceTerrainColors
+                                    : direction != null
+                                        ? arrowTerrainColors
+                                        : value != null
+                                            ? _tileColors(value)
+                                            : [
+                                                const Color(0xff042b3c),
+                                                const Color(0xff001b29)
+                                              ]),
                     border: Border.all(
-                        color: active || exit
-                            ? aqua
-                            : value != null
-                                ? ice
-                                : legal
-                                    ? const Color(0xff3eb2ad)
-                                    : const Color(0xff306680),
-                        width: active ? 2.5 : 1),
-                    boxShadow: active || exit
+                        color: destination
+                            ? const Color(0xffffdf65)
+                            : active || exit
+                                ? aqua
+                                : isIce
+                                    ? const Color(0xffb9f6ff)
+                                    : direction != null
+                                        ? const Color(0xffffdc85)
+                                        : value != null
+                                            ? ice
+                                            : legal
+                                                ? const Color(0xff3eb2ad)
+                                                : const Color(0xff306680),
+                        width:
+                            destination || active || isIce || direction != null
+                                ? 2.5
+                                : 1),
+                    boxShadow: active || exit || destination
                         ? [
                             const BoxShadow(
                                 color: Color(0x9942fff0), blurRadius: 10)
                           ]
                         : []),
                 child: Stack(fit: StackFit.expand, children: [
-                  if (level.ice.contains(p) || level.directions.containsKey(p))
-                    Align(
-                        alignment: Alignment.topRight,
-                        child: Padding(
-                            padding: const EdgeInsets.all(3),
-                            child: Icon(
-                                level.ice.contains(p)
-                                    ? Icons.ac_unit
-                                    : {
-                                        1: Icons.arrow_forward,
-                                        -1: Icons.arrow_back,
-                                        5: Icons.arrow_downward,
-                                        -5: Icons.arrow_upward
-                                      }[level.directions[p]],
-                                size: 15,
-                                color: const Color(0xffffcf75)))),
+                  if (isIce || direction != null)
+                    TerrainArtwork(
+                        key: Key('terrain-$p'),
+                        isIce: isIce,
+                        direction: direction,
+                        occupied: value != null),
                   wall
                       ? CustomPaint(painter: _StonePainter(p))
                       : gate
@@ -450,14 +551,43 @@ class _GameState extends State<Game> {
                                           label('EXIT', 11, color: aqua)
                                         ])
                                   : value != null
-                                      ? label('$value', 30,
-                                          color: active
-                                              ? ice
-                                              : const Color(0xff002a39))
+                                      ? Padding(
+                                          padding: EdgeInsets.only(
+                                              top: isIce ||
+                                                      direction != null ||
+                                                      destination ||
+                                                      (active && hinted != null)
+                                                  ? 9
+                                                  : 0),
+                                          child: label('$value', 30,
+                                              color: active
+                                                  ? ice
+                                                  : const Color(0xff002a39)))
                                       : legal
                                           ? const Icon(Icons.circle,
                                               size: 7, color: Color(0xff3a8a94))
-                                          : null)
+                                          : null),
+                  if (destination || (active && hinted != null))
+                    Align(
+                        alignment: Alignment.topLeft,
+                        child: Container(
+                            key: Key(destination
+                                ? 'hint-destination'
+                                : 'hint-source'),
+                            width: 19,
+                            height: 19,
+                            margin: const EdgeInsets.all(2),
+                            decoration: BoxDecoration(
+                                color: const Color(0xffffdf65),
+                                shape: BoxShape.circle,
+                                border:
+                                    Border.all(color: const Color(0xff17313b))),
+                            alignment: Alignment.center,
+                            child: Text(destination ? '2' : '1',
+                                style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w900,
+                                    color: Color(0xff17313b))))),
                 ]))));
   }
 
@@ -501,19 +631,7 @@ class _GameState extends State<Game> {
                     ])))));
   }
 
-  void help() {
-    showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-                title: const Text('Find your route'),
-                content: const Text(
-                    'Tap one tile, then a destination in the same row or column. You can slide any distance along a clear path.\n\nEqual tiles merge. No new tiles spawn. Stone walls block the route. Each level has its own target (shown below the board). Gates open when that target exists; only the target tile enters the exit.\n\nSnowflakes mark ice: slide through it until a wall, board edge or locked gate, or merge there to stop. Gold arrows allow entry from any side; leave only in the arrow direction. A slide crossing an arrow must follow it.\n\nReach the exit before the move budget runs out. Undo is unlimited. Hints highlight the next step of a shortest remaining solution.'),
-                actions: [
-                  TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Let’s go'))
-                ]));
-  }
+  void help() => showGuide();
 }
 
 class _ForestPainter extends CustomPainter {
@@ -603,8 +721,8 @@ class _ArrowPainter extends CustomPainter {
     final a = center(from), b = center(to), v = b - a, unit = v / v.distance;
     final end = b - unit * 10, start = a + unit * cell * .35;
     final paint = Paint()
-      ..color = aqua
-      ..strokeWidth = 4
+      ..color = const Color(0xffffef9c)
+      ..strokeWidth = 5
       ..strokeCap = StrokeCap.round;
     c.drawLine(start, end, paint);
     final normal = Offset(-unit.dy, unit.dx);
@@ -616,6 +734,3 @@ class _ArrowPainter extends CustomPainter {
   bool shouldRepaint(covariant _ArrowPainter old) =>
       old.from != from || old.to != to;
 }
-
-List<(int, int)>? _solveHint((RouteLevel, RouteState) request) =>
-    solveRoute(request.$1, request.$2);

@@ -344,21 +344,62 @@ class RouteState {
   }
 }
 
-// Breadth-first search returns a shortest legal route, also used for content validation.
-List<(int, int)>? solveRoute(RouteLevel level, RouteState start) {
-  final queue = Queue<(RouteState, List<(int, int)>)>()..add((start, []));
-  final seen = <String>{start.key};
-  while (queue.isNotEmpty) {
-    final (state, path) = queue.removeFirst();
-    if (state.won(level)) return path;
-    // At least one move per remaining merge, then a separate exit move.
+class RouteSearchLimit implements Exception {
+  const RouteSearchLimit();
+}
+
+class _SearchNode {
+  final RouteState state;
+  final int parent, from, to;
+  const _SearchNode(this.state, this.parent, this.from, this.to);
+}
+
+// A* prioritizes merges instead of expanding every arbitrary slide first.
+// Each remaining tile needs a merge or the final exit move: an admissible bound.
+List<(int, int)>? solveRoute(RouteLevel level, RouteState start,
+    {int? maxVisited, int? timeLimitMillis}) {
+  final clock = Stopwatch()..start();
+  final nodes = <_SearchNode>[_SearchNode(start, -1, -1, -1)];
+  final pending = SplayTreeMap<int, Queue<int>>();
+  final best = <String, int>{start.key: start.moves};
+  void enqueue(int id) {
+    final state = nodes[id].state;
+    final priority = state.moves + (state.won(level) ? 0 : state.tiles.length);
+    (pending[priority] ??= Queue<int>()).add(id);
+  }
+
+  enqueue(0);
+  var expanded = 0;
+  while (pending.isNotEmpty) {
+    if ((expanded++ & 127) == 0 &&
+        ((maxVisited != null && best.length > maxVisited) ||
+            (timeLimitMillis != null &&
+                clock.elapsedMilliseconds > timeLimitMillis))) {
+      throw const RouteSearchLimit();
+    }
+    final priority = pending.firstKey()!;
+    final bucket = pending[priority]!;
+    final id = bucket.removeFirst();
+    if (bucket.isEmpty) pending.remove(priority);
+    final state = nodes[id].state;
+    if (best[state.key] != state.moves) continue;
+    if (state.won(level)) {
+      final result = <(int, int)>[];
+      for (var p = id; nodes[p].parent != -1; p = nodes[p].parent) {
+        result.add((nodes[p].from, nodes[p].to));
+      }
+      return result.reversed.toList();
+    }
     if (state.moves + state.tiles.length > level.budget) continue;
     for (final from in state.tiles.keys) {
       for (final to in level.path) {
         final next = state.move(level, from, to);
-        if (next != null && seen.add(next.key)) {
-          queue.add((next, [...path, (from, to)]));
-        }
+        if (next == null) continue;
+        final key = next.key;
+        if (best.containsKey(key) && best[key]! <= next.moves) continue;
+        best[key] = next.moves;
+        nodes.add(_SearchNode(next, id, from, to));
+        enqueue(nodes.length - 1);
       }
     }
   }

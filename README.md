@@ -6,7 +6,8 @@ A deterministic route-planning merge puzzle for iPhone, built with Flutter.
 - Move individual tiles along clear rows or columns
 - Merge equal tiles toward per-level targets from 32 to 2048, unlock gates and reach the exit
 - Branching challenges from level 2; ice stopping restrictions and one-way lanes
-- Tight move budgets, unlimited undo, restart and shortest-route hints
+- Tight move budgets, unlimited undo, restart and validated route hints
+- Illustrated first-launch guide, replayable Help, visible ice/arrow terrain
 - Responsive navy/teal UI, original route/flag icon and offline play
 
 ## Run and validate

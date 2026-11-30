@@ -144,3 +144,52 @@ and build outputs removed after inspection. Correction committed locally only.
 Boundary correction released: source5d86b76, releaseb1bfc00, TestFlight1.1.0(7).
 Apple COMPLETE/VALID/IN_BETA_TESTING; existing internal group membership and
 English movement-fix beta notes verified. See APP_STORE_RELEASE.md for receipt.
+
+## Visible terrain, illustrated onboarding and Hint repair — 2026-11-30
+
+Local source update; TestFlight build7 is unchanged until a new release.
+
+- Ice has a full blue/frost surface, snowflake and bright border. One-way cells
+  have a full amber surface and large direction arrow. Occupied terrain retains
+  a high-contrast corner badge plus its surface treatment. A board legend stays
+  visible; numbered tiles remain legible.
+- Five illustrated pages explain slide/merge/move cost, varying targets/gates,
+  boundary ice, arrow entry/departure, and Hint/Undo/Restart. Drawings are native
+  Flutter Canvas artwork matching the board, not network images or stock art.
+  The same guide opens on first launch of this guide revision and from Help.
+  Completion/explicit skip persists separately in Hive; board/unlocks remain.
+  Small-phone layout uses compact illustrations/text with fixed navigation and
+  scrollable overflow for larger accessibility text.
+- Hint now provides validated cached routes for all36 starts and known route
+  states, then bounded A* for changed boards. Primitive numeric input crosses
+  the compute-isolate boundary. Search limits, timeout, caught errors, request
+  generation checks and finally cleanup prevent indefinite busy/stale results.
+  Thinking state is visible; 1/2 badges, a bold connector and destination border
+  show the requested move. Hint never moves a tile or spends a move itself.
+  It gives a valid remaining route, not a shortest-path promise for cached hints.
+- Original report on a physical build7 iPhone was not directly reproduced here.
+  Confirmed handler gaps were missing catch/finally/timeout and weak visual
+  feedback. Repaired host checks exercise cache, actual native isolate transfer
+  for simple and six-tile intermediate states, error/limit/no-route outcomes,
+  and visible playable hint markers. Physical-device QA remains unobserved.
+- No new dependency/service, image download, privacy collection or save reset.
+
+Validation: independent current-engine A* shortest paths for all36 levels matched
+prior BFS reference counts and replayed legally (14s host total). All36 starting
+cached routes also replayed through the exit. First-launch completion/persistence,
+Help reopen, no-cost Hint and successive Hint moves, campaign replay and three
+phone sizes passed focused checks. All five guide pages at320×568, terrain/Hint
+and occupied ice at390×844 were rendered with actual fonts and inspected.
+Initial preview exposed the harness default Ahem font on Canvas text; explicit
+bundled illustration font and compact page layout fixed the preview/readability.
+A temporary preview-only unused-import analyzer note was removed with that
+harness. Final analyzer/test/build results follow below; completed preview and
+build artifacts are cleaned after inspection.
+
+Final source acceptance: analyzer clean; 17 focused engine/hint/widget checks
+passed (16s), including a six-tile changed-board native-isolate request and
+explicit malformed/limited/exhausted outcomes. Two disposable render checks
+passed; all five compact guide screens and board/Hint/occupied-ice screens were
+inspected. Release web build passed47.3s. Completed local previews, solver probe
+and disposable build outputs removed. This is a local source commit only; no
+Apple upload, public listing change or new TestFlight build was performed.
