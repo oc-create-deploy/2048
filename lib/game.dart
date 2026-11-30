@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:hive/hive.dart';
 import 'routes_model.dart';
-import 'route_art.dart';
 import 'route_guide.dart';
 import 'route_hints.dart';
 import 'route_board.dart';
@@ -60,7 +59,10 @@ class _GameState extends State<Game> {
               routeGuideRevision) {
         await showGuide(firstLaunch: true);
       }
-      if (mounted) RouteAds.instance.initialize();
+      if (mounted) {
+        RouteAds.instance.initialize();
+        if (board.won(level) || board.moves >= level.budget) showResult();
+      }
     });
     RouteAds.instance.addListener(adsChanged);
   }
@@ -112,9 +114,6 @@ class _GameState extends State<Game> {
       hinted = null;
       message = 'Make ${level.target}, then guide it to the exit.';
     });
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && scroll.hasClients) scroll.jumpTo(0);
-    });
     save();
   }
 
@@ -148,11 +147,7 @@ class _GameState extends State<Game> {
     save();
     if (board.won(level) || board.moves >= level.budget) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && scroll.hasClients) {
-          scroll.animateTo(scroll.position.maxScrollExtent,
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOut);
-        }
+        showResult();
       });
     }
   }
@@ -217,11 +212,9 @@ class _GameState extends State<Game> {
     }
   }
 
-  final scroll = ScrollController();
   @override
   void dispose() {
     RouteAds.instance.removeListener(adsChanged);
-    scroll.dispose();
     super.dispose();
   }
 
@@ -239,62 +232,59 @@ class _GameState extends State<Game> {
   Widget build(BuildContext context) => Scaffold(
       body: RouteBackground(
           chapter: index ~/ 6,
-          child: SafeArea(child: LayoutBuilder(builder: (context, viewport) {
-            final width = math.min(460.0, viewport.maxWidth);
-            final boardWidth = math.min(
-                width - 32, math.max(260.0, (viewport.maxHeight - 370) / 1.2));
-            final remaining = level.budget - board.moves;
-            return Center(
-                child: SizedBox(
-                    width: width,
-                    child: Column(children: [
-                      Expanded(
-                          child: SingleChildScrollView(
-                              controller: scroll,
-                              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-                              child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(children: [
-                                      const Expanded(child: RouteBrand()),
+          child: SafeArea(
+              child: Center(
+                  child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 460),
+                      child: Column(children: [
+                        Expanded(child: LayoutBuilder(builder: (context, box) {
+                          final compact = box.maxHeight < 620;
+                          return Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                  16, compact ? 2 : 10, 16, 4),
+                              child: Column(children: [
+                                SizedBox(
+                                    height: compact ? 36 : 46,
+                                    child: Row(children: [
+                                      const Expanded(
+                                          child: RouteBrand(compact: true)),
                                       IconButton(
                                           tooltip: 'How to play',
                                           onPressed: help,
                                           icon: const Icon(
                                               Icons.help_outline_rounded,
-                                              color: routeMuted,
-                                              size: 23)),
+                                              color: routeMuted)),
                                       PopupMenuButton<String>(
-                                        tooltip: 'Settings and privacy',
-                                        icon: const Icon(
-                                            Icons.more_horiz_rounded,
-                                            color: routeMuted),
-                                        onSelected: (value) async {
-                                          if (value == 'choices') {
-                                            await RouteAds.instance
-                                                .privacyChoices();
-                                          } else {
-                                            await launchUrl(
-                                                Uri.parse(
-                                                    'https://classic-2048-game.pages.dev/privacy/'),
-                                                mode: LaunchMode
-                                                    .externalApplication);
-                                          }
-                                        },
-                                        itemBuilder: (_) => [
-                                          const PopupMenuItem(
-                                              value: 'policy',
-                                              child: Text('Privacy policy')),
-                                          if (RouteAds.instance.privacyRequired)
-                                            const PopupMenuItem(
-                                                value: 'choices',
-                                                child:
-                                                    Text('Ad privacy choices')),
-                                        ],
-                                      ),
-                                    ]),
-                                    const SizedBox(height: 12),
-                                    Row(children: [
+                                          tooltip: 'Settings and privacy',
+                                          onSelected: (v) async {
+                                            if (v == 'choices') {
+                                              await RouteAds.instance
+                                                  .privacyChoices();
+                                            } else {
+                                              await launchUrl(
+                                                  Uri.parse(
+                                                      'https://classic-2048-game.pages.dev/privacy/'),
+                                                  mode: LaunchMode
+                                                      .externalApplication);
+                                            }
+                                          },
+                                          itemBuilder: (_) => [
+                                                const PopupMenuItem(
+                                                    value: 'policy',
+                                                    child:
+                                                        Text('Privacy policy')),
+                                                if (RouteAds
+                                                    .instance.privacyRequired)
+                                                  const PopupMenuItem(
+                                                      value: 'choices',
+                                                      child: Text(
+                                                          'Ad privacy choices'))
+                                              ])
+                                    ])),
+                                SizedBox(height: compact ? 4 : 10),
+                                SizedBox(
+                                    height: compact ? 48 : 66,
+                                    child: Row(children: [
                                       RouteStat(
                                           title: 'ROUTE',
                                           value: '${index + 1}'.padLeft(2, '0'),
@@ -308,170 +298,133 @@ class _GameState extends State<Game> {
                                       const SizedBox(width: 8),
                                       RouteStat(
                                           title: 'MOVES LEFT',
-                                          value: '$remaining',
-                                          accent: remaining <= 3
-                                              ? const Color(0xffecc689)
-                                              : null),
-                                    ]),
-                                    const SizedBox(height: 14),
-                                    Row(children: [
+                                          value:
+                                              '${level.budget - board.moves}',
+                                          accent:
+                                              level.budget - board.moves <= 3
+                                                  ? const Color(0xffecc689)
+                                                  : null)
+                                    ])),
+                                SizedBox(height: compact ? 5 : 12),
+                                SizedBox(
+                                    height: 22,
+                                    child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(routeNames[index],
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                                fontSize: 15,
+                                                fontWeight: FontWeight.w700,
+                                                color: routeInk)))),
+                                Expanded(child:
+                                    LayoutBuilder(builder: (context, space) {
+                                  final w = math.min(
+                                      space.maxWidth,
+                                      math.max(
+                                          0.0, (space.maxHeight - 2) / 1.2));
+                                  return Center(
+                                      child: SizedBox(
+                                          key: const Key('play-area'),
+                                          width: w,
+                                          child: RouteBoard(
+                                              level: level,
+                                              state: board,
+                                              onTap: tap,
+                                              selected: selected,
+                                              hinted: hinted)));
+                                })),
+                                SizedBox(
+                                    height: compact ? 34 : 48,
+                                    child: Row(children: [
+                                      Icon(
+                                          hinted != null
+                                              ? Icons.lightbulb_outline_rounded
+                                              : Icons.route_outlined,
+                                          size: 17,
+                                          color: routeMint),
+                                      const SizedBox(width: 8),
                                       Expanded(
-                                          child: Text(routeNames[index],
-                                              maxLines: 1,
+                                          child: Text(message,
+                                              maxLines: 2,
                                               overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                  fontSize: 17,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: routeInk))),
-                                      Text(
-                                          chapterNames[index ~/ 6]
-                                              .split(' ')
-                                              .first,
-                                          style: TextStyle(
-                                              fontSize: 8,
-                                              fontWeight: FontWeight.w800,
-                                              letterSpacing: 1.5,
-                                              color:
-                                                  chapterColors[index ~/ 6])),
-                                    ]),
-                                    const SizedBox(height: 9),
-                                    Center(
-                                        child: SizedBox(
-                                            key: const Key('play-area'),
-                                            width: boardWidth,
-                                            child: RouteBoard(
-                                                level: level,
-                                                state: board,
-                                                onTap: tap,
-                                                selected: selected,
-                                                hinted: hinted))),
-                                    const SizedBox(height: 11),
-                                    Container(
-                                        width: double.infinity,
-                                        padding: const EdgeInsets.symmetric(
-                                            horizontal: 12, vertical: 10),
-                                        decoration: routeCard(
-                                            accent: hinted != null
-                                                ? const Color(0xffead1a0)
-                                                : null),
-                                        child: Row(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              Icon(
-                                                  hinted != null
-                                                      ? Icons
-                                                          .lightbulb_outline_rounded
-                                                      : board.won(level)
-                                                          ? Icons
-                                                              .check_circle_outline_rounded
-                                                          : Icons
-                                                              .route_outlined,
-                                                  size: 17,
-                                                  color: hinted != null
-                                                      ? const Color(0xffead1a0)
-                                                      : routeMint),
-                                              const SizedBox(width: 9),
-                                              Expanded(
-                                                  child: Text(message,
-                                                      style: const TextStyle(
-                                                          fontSize: 11,
-                                                          height: 1.4,
-                                                          color: routeInk))),
-                                            ])),
-                                    Padding(
-                                        padding: const EdgeInsets.only(top: 9),
-                                        child: FittedBox(
-                                            fit: BoxFit.scaleDown,
-                                            child: Row(
-                                                mainAxisSize: MainAxisSize.min,
-                                                mainAxisAlignment:
-                                                    MainAxisAlignment.center,
-                                                children: [
-                                                  const SizedBox(
-                                                      width: 15,
-                                                      height: 15,
-                                                      child: CustomPaint(
-                                                          painter:
-                                                              IceCrystalPainter())),
-                                                  const SizedBox(width: 4),
-                                                  const Text('ICE',
-                                                      style: TextStyle(
-                                                          fontSize: 8,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          letterSpacing: 1,
-                                                          color: routeMuted)),
-                                                  const SizedBox(width: 15),
-                                                  const Icon(
-                                                      Icons
-                                                          .arrow_forward_rounded,
-                                                      size: 15,
-                                                      color: Color(0xffe8c383)),
-                                                  const SizedBox(width: 4),
-                                                  const Text('ONE-WAY',
-                                                      style: TextStyle(
-                                                          fontSize: 8,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          letterSpacing: 1,
-                                                          color: routeMuted)),
-                                                  const SizedBox(width: 15),
-                                                  Text(
-                                                      'Make ${level.target} · reach EXIT',
-                                                      style: const TextStyle(
-                                                          fontSize: 9,
-                                                          color: routeMuted)),
-                                                ]))),
-                                    if (board.won(level) || remaining <= 0)
-                                      RouteResult(
-                                          won: board.won(level),
-                                          moves: board.moves,
-                                          budget: level.budget,
-                                          route: routeNames[index],
-                                          onNext: () =>
-                                              index + 1 < routeLevels.length
-                                                  ? load(index + 1)
-                                                  : chooseLevel(),
-                                          onRestart: () => load(index),
-                                          onRoutes: chooseLevel),
-                                  ]))),
-                      Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
-                          child: Row(children: [
-                            RouteAction(
-                                title: 'Undo',
-                                icon: Icons.undo_rounded,
-                                onTap: history.isEmpty
-                                    ? null
-                                    : () {
-                                        setState(() {
-                                          cancelHint();
-                                          board = history.removeLast();
-                                          selected = null;
-                                          hinted = null;
-                                          message =
-                                              'Move undone. Try another route.';
-                                        });
-                                        save();
-                                      }),
-                            const SizedBox(width: 8),
-                            RouteAction(
-                                title: 'Restart',
-                                icon: Icons.restart_alt_rounded,
-                                onTap: () => load(index)),
-                            const SizedBox(width: 8),
-                            RouteAction(
-                                title: hintBusy ? 'Thinking…' : 'Hint',
-                                icon: Icons.lightbulb_outline_rounded,
-                                primary: true,
-                                busy: hintBusy,
-                                onTap:
-                                    board.won(level) || hintBusy ? null : hint),
-                          ])),
-                      RouteBanner(visible: !guideShowing),
-                    ])));
-          }))));
+                                              style: TextStyle(
+                                                  fontSize: compact ? 10 : 11,
+                                                  height: 1.25,
+                                                  color: routeInk)))
+                                    ])),
+                              ]));
+                        })),
+                        Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                            child: Row(children: [
+                              RouteAction(
+                                  title: 'Undo',
+                                  icon: Icons.undo_rounded,
+                                  onTap: history.isEmpty ? null : undo),
+                              const SizedBox(width: 8),
+                              RouteAction(
+                                  title: 'Restart',
+                                  icon: Icons.restart_alt_rounded,
+                                  onTap: () => load(index)),
+                              const SizedBox(width: 8),
+                              RouteAction(
+                                  title: hintBusy ? 'Thinking…' : 'Hint',
+                                  icon: Icons.lightbulb_outline_rounded,
+                                  primary: true,
+                                  busy: hintBusy,
+                                  onTap: board.won(level) || hintBusy
+                                      ? null
+                                      : hint)
+                            ])),
+                        RouteBanner(visible: !guideShowing),
+                      ]))))));
+
+  void undo() {
+    if (history.isEmpty) return;
+    setState(() {
+      cancelHint();
+      board = history.removeLast();
+      selected = null;
+      hinted = null;
+      message = 'Move undone. Try another route.';
+    });
+    save();
+  }
+
+  bool resultShowing = false;
+  Future<void> showResult() async {
+    if (!mounted || resultShowing) return;
+    resultShowing = true;
+    await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => Dialog(
+            backgroundColor: const Color(0xff102935),
+            insetPadding: const EdgeInsets.all(20),
+            child: SingleChildScrollView(
+                child: RouteResult(
+                    won: board.won(level),
+                    moves: board.moves,
+                    budget: level.budget,
+                    route: routeNames[index],
+                    onNext: () {
+                      Navigator.pop(dialogContext);
+                      if (index + 1 < routeLevels.length) {
+                        load(index + 1);
+                      } else {
+                        chooseLevel();
+                      }
+                    },
+                    onRestart: () {
+                      Navigator.pop(dialogContext);
+                      load(index);
+                    },
+                    onRoutes: () {
+                      Navigator.pop(dialogContext);
+                      chooseLevel();
+                    }))));
+    resultShowing = false;
+  }
 
   void chooseLevel() {
     showModalBottomSheet<void>(

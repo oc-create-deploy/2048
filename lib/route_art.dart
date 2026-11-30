@@ -283,73 +283,41 @@ class _GuidePainter extends CustomPainter {
   bool shouldRepaint(_GuidePainter old) => old.page != page;
 }
 
+// A flat frosted surface with diagonal glide streaks, not a solid cube.
 class IceCrystalPainter extends CustomPainter {
   const IceCrystalPainter();
   @override
-  void paint(Canvas c, Size s) {
-    final w = s.width, h = s.height;
-    final top = Path()
-      ..moveTo(w * .5, h * .10)
-      ..lineTo(w * .91, h * .32)
-      ..lineTo(w * .5, h * .55)
-      ..lineTo(w * .09, h * .32)
-      ..close();
-    final left = Path()
-      ..moveTo(w * .09, h * .32)
-      ..lineTo(w * .5, h * .55)
-      ..lineTo(w * .5, h * .93)
-      ..lineTo(w * .09, h * .70)
-      ..close();
-    final right = Path()
-      ..moveTo(w * .5, h * .55)
-      ..lineTo(w * .91, h * .32)
-      ..lineTo(w * .91, h * .70)
-      ..lineTo(w * .5, h * .93)
-      ..close();
-    c.drawPath(
-        left,
+  void paint(Canvas canvas, Size size) {
+    final w = size.width, h = size.height;
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(0, 0, w, h), Radius.circular(w * .14)),
         Paint()
           ..shader = const LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xffd4f7ff), Color(0xff6daecb)])
-              .createShader(Offset.zero & s));
-    c.drawPath(
-        right,
-        Paint()
-          ..shader = const LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [Color(0xff8acde3), Color(0xff4388ad)])
-              .createShader(Offset.zero & s));
-    c.drawPath(
-        top,
-        Paint()
-          ..shader = const LinearGradient(
-                  colors: [Color(0xfff0fdff), Color(0xffa1dcec)])
-              .createShader(Offset.zero & s));
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color(0xffe3fbff),
+                Color(0xff6db8d6),
+                Color(0xffb9eaf5)
+              ]).createShader(Offset.zero & size));
+    final shine = Paint()
+      ..color = Colors.white.withValues(alpha: .8)
+      ..strokeWidth = math.max(1, w * .035)
+      ..strokeCap = StrokeCap.round;
+    for (final y in [.28, .5, .72]) {
+      canvas.drawLine(
+          Offset(w * .16, h * y), Offset(w * .69, h * (y - .16)), shine);
+    }
     final edge = Paint()
+      ..color = const Color(0xfff0fdff)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(.7, w * .025)
-      ..color = const Color(0xfff0fdff).withValues(alpha: .85);
-    c.drawPath(top, edge);
-    c.drawLine(Offset(w * .5, h * .55), Offset(w * .5, h * .93), edge);
-    c.drawPath(
-        Path()
-          ..moveTo(w * .18, h * .42)
-          ..lineTo(w * .29, h * .49)
-          ..lineTo(w * .29, h * .69),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(1, w * .045)
-          ..strokeCap = StrokeCap.round
-          ..color = Colors.white.withValues(alpha: .6));
-    c.drawLine(
-        Offset(w * .67, h * .58),
-        Offset(w * .82, h * .49),
-        Paint()
-          ..color = Colors.white.withValues(alpha: .26)
-          ..strokeWidth = math.max(1, w * .05));
+      ..strokeWidth = math.max(1, w * .025);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * .04, h * .04, w * .92, h * .92),
+            Radius.circular(w * .12)),
+        edge);
   }
 
   @override

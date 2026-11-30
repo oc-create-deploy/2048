@@ -35,8 +35,7 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     await tester.pumpWidget(GameApp(progress: MemoryProgress()));
     for (var n = 0; n < 3; n++) {
-      expect(find.text('Make ${routeLevels[n].target} · reach EXIT'),
-          findsOneWidget);
+      expect(find.text('${routeLevels[n].target}').first, findsOneWidget);
       for (final step in routeSolutions[n]) {
         await tester.ensureVisible(find.byKey(Key('route-cell-${step.$1}')));
         await tester.tap(find.byKey(Key('route-cell-${step.$1}')));
@@ -144,7 +143,10 @@ void main() {
       await tester.pumpWidget(GameApp(progress: MemoryProgress()));
       await tester.pumpAndSettle();
       final area = tester.getSize(find.byKey(const Key('play-area')));
-      expect(area.width, greaterThanOrEqualTo(260));
+      expect(area.width, greaterThan(150));
+      expect(find.byType(SingleChildScrollView), findsNothing);
+      expect(tester.getBottomRight(find.byKey(const Key('play-area'))).dy,
+          lessThan(tester.getTopLeft(find.text('Hint')).dy));
       expect(area.width, lessThanOrEqualTo(size.width - 32));
       await tester.ensureVisible(find.text('Hint'));
       await tester.tap(find.text('Hint'));

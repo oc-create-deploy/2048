@@ -121,18 +121,21 @@ class RouteStat extends StatelessWidget {
           onTap: onTap,
           borderRadius: BorderRadius.circular(15),
           child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: routeCard(accent: accent),
               child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 8,
-                            letterSpacing: 1.3,
+                            fontSize: 7,
+                            height: 1,
+                            letterSpacing: .6,
                             fontWeight: FontWeight.w700,
                             color: routeMuted)),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Row(children: [
                       Expanded(
                           child: FittedBox(
@@ -140,7 +143,8 @@ class RouteStat extends StatelessWidget {
                               fit: BoxFit.scaleDown,
                               child: Text(value,
                                   style: TextStyle(
-                                      fontSize: 23,
+                                      fontSize: 20,
+                                      height: 1,
                                       fontWeight: FontWeight.w800,
                                       color: accent ?? routeInk,
                                       letterSpacing: -.6)))),
