@@ -258,3 +258,10 @@ Main menu/level selection; gameplay branding/overflow/coach removed; supplied re
 
 ## Build 14 candidate — cartoon branding
 Version1.1.0(14), updated main-menu logo and matching cartoon launcher assets. No mechanics/save/ad changes. Local analyzer, menu smoke/render and iOS icon dimension/opacity checks passed. Final TestFlight receipt pending.
+
+
+## Verified cartoon branding — TestFlight 1.1.0 (14), 2026-11-30
+- Source `c1d72694fc4b64e4098080ab13f7897af76a449c` pushed. Workflow https://github.com/oc-create-deploy/2048/actions/runs/46480638419 succeeded on standard Intel macOS26: analyzer clean, 24 checks passed, signed archive/export and upload succeeded.
+- Apple build/upload `4f3c217b-bda0-4d88-a9b5-d9fb43193bed` COMPLETE/VALID; existing internal group inn membership verified, internal state IN_BETA_TESTING; English beta notes updated. First association attempt immediately after VALID returned422; after45s, membership and beta state verified successfully. Do not create a replacement group/build for this transient import timing issue. Only advisory90725 concerns April2027 SDK requirements; current iOS26.5 upload accepted.
+- Matching cartoon main-menu logo and launcher icon shipped; no gameplay, save or advertising behavior changes. Actual tester device installation unobserved. No public/external submission or tester invitations.
+- Temporary preview/check/build outputs, ASC helper/receipt and temporary renderer tooling removed after inspection; distribution source/assets retained, unrelated REVIEW_ANALYSIS.md untouched.
