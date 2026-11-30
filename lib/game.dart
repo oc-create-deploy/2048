@@ -8,6 +8,8 @@ import 'route_hints.dart';
 import 'route_board.dart';
 import 'route_widgets.dart';
 import 'route_ads.dart';
+import 'route_rewards.dart';
+import 'route_motion.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const aqua = Color(0xff63f9ed);
@@ -15,7 +17,8 @@ const ice = Color(0xffc9eff9);
 
 class Game extends StatefulWidget {
   final Box<dynamic>? progress;
-  const Game({super.key, this.progress});
+  final Future<bool> Function()? rewardGate;
+  const Game({super.key, this.progress, this.rewardGate});
   @override
   State<Game> createState() => _GameState();
 }
@@ -27,6 +30,8 @@ class _GameState extends State<Game> {
   int? selected, hinted;
   bool hintBusy = false, guideShowing = false;
   int hintRequest = 0;
+  bool menu = true, rewardBusy = false;
+  RouteMotion? motion;
   String message = 'Tap a tile, then a clear cell in its row or column.';
   RouteLevel get level => routeLevels[index];
   @override
@@ -60,7 +65,6 @@ class _GameState extends State<Game> {
       }
       if (mounted) {
         RouteAds.instance.initialize();
-        if (board.won(level) || board.moves >= level.budget) showResult();
       }
     });
     RouteAds.instance.addListener(adsChanged);
@@ -106,6 +110,8 @@ class _GameState extends State<Game> {
   void load(int n) {
     setState(() {
       cancelHint();
+      motion = null;
+      menu = false;
       index = n;
       board = RouteState(Map.of(level.tiles), 0);
       history.clear();
@@ -117,7 +123,13 @@ class _GameState extends State<Game> {
   }
 
   void tap(int p) {
-    if (board.won(level) || board.moves >= level.budget) return;
+    if (rewardBusy ||
+        hintBusy ||
+        motion != null ||
+        board.won(level) ||
+        board.moves >= level.budget) {
+      return;
+    }
     // Hint already selects cell 1. Re-tapping it must not erase cell 2.
     if (hinted != null && selected == p) return;
     final next = selected == null ? null : board.move(level, selected!, p);
@@ -125,8 +137,12 @@ class _GameState extends State<Game> {
       cancelHint();
       hinted = null;
       if (next != null) {
+        final before = board;
         history.add(board);
         board = next;
+        if (!MediaQuery.disableAnimationsOf(context)) {
+          motion = RouteMotion(level, before, next, selected!, p);
+        }
         selected = null;
         message = board.gateOpen(level)
             ? 'Gate unlocked. Guide ${level.target} to the exit.'
@@ -144,11 +160,7 @@ class _GameState extends State<Game> {
       }
     });
     save();
-    if (board.won(level) || board.moves >= level.budget) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        showResult();
-      });
-    }
+    if (motion == null) finishMotion();
   }
 
   Future<void> hint() async {
@@ -227,154 +239,267 @@ class _GameState extends State<Game> {
               color: color,
               letterSpacing: -.3)));
 
+  void notify(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 105),
+          duration: const Duration(seconds: 2),
+          content: Text(text)));
+  }
+
+  void finishMotion() {
+    if (!mounted) return;
+    setState(() => motion = null);
+    if (!menu && (board.won(level) || board.moves >= level.budget)) {
+      showResult();
+    }
+  }
+
+  Future<void> rewarded(String action) async {
+    if (rewardBusy ||
+        motion != null ||
+        hintBusy ||
+        (action == 'Undo' && history.isEmpty) ||
+        (action == 'Hint' &&
+            (hinted != null ||
+                board.won(level) ||
+                board.moves >= level.budget))) {
+      return;
+    }
+    final choice = await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+                title: Text('One $action'),
+                content: Text(
+                    'Watch a rewarded ad to use $action once. No reward is granted if the ad is skipped or unavailable.'),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.pop(c, false),
+                      child: const Text('Not now')),
+                  FilledButton(
+                      onPressed: () => Navigator.pop(c, true),
+                      child: const Text('Watch ad'))
+                ]));
+    if (choice != true || !mounted) return;
+    setState(() => rewardBusy = true);
+    final snapshot = board;
+    bool earned = false;
+    try {
+      earned =
+          await (widget.rewardGate?.call() ?? RouteRewards.instance.watch());
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => rewardBusy = false);
+    if (!earned) {
+      notify('No reward earned. If no ad was available, try again later.');
+      return;
+    }
+    if (!identical(snapshot, board) || menu) return;
+    if (action == 'Undo') {
+      undo();
+    } else {
+      await hint();
+      if (hinted == null) notify(message);
+    }
+  }
+
+  void resume() {
+    setState(() => menu = false);
+    if (board.won(level) || board.moves >= level.budget) showResult();
+  }
+
+  void home() {
+    if (rewardBusy || motion != null) return;
+    cancelHint();
+    setState(() => menu = true);
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-      body: RouteBackground(
-          chapter: index ~/ 6,
-          child: SafeArea(
-              child: Center(
-                  child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 460),
-                      child: Column(children: [
-                        Expanded(child: LayoutBuilder(builder: (context, box) {
-                          final compact = box.maxHeight < 620;
-                          return Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                  16, compact ? 2 : 10, 16, 4),
-                              child: Column(children: [
-                                SizedBox(
-                                    height: compact ? 36 : 46,
-                                    child: Row(children: [
-                                      const Expanded(
-                                          child: RouteBrand(compact: true)),
-                                      IconButton(
-                                          tooltip: 'How to play',
-                                          onPressed: help,
-                                          icon: const Icon(
-                                              Icons.help_outline_rounded,
-                                              color: routeMuted)),
-                                      PopupMenuButton<String>(
-                                          tooltip: 'Settings and privacy',
-                                          onSelected: (v) async {
-                                            if (v == 'licenses') {
-                                              showLicensePage(
-                                                  context: context,
-                                                  applicationName:
-                                                      'Merge Routes');
-                                            } else if (v == 'choices') {
-                                              await RouteAds.instance
-                                                  .privacyChoices();
-                                            } else {
-                                              await launchUrl(
-                                                  Uri.parse(
-                                                      'https://classic-2048-game.pages.dev/privacy/'),
-                                                  mode: LaunchMode
-                                                      .externalApplication);
-                                            }
-                                          },
-                                          itemBuilder: (_) => [
-                                                const PopupMenuItem(
-                                                    value: 'licenses',
-                                                    child: Text('Licenses')),
-                                                const PopupMenuItem(
-                                                    value: 'policy',
-                                                    child:
-                                                        Text('Privacy policy')),
-                                                if (RouteAds
-                                                    .instance.privacyRequired)
-                                                  const PopupMenuItem(
-                                                      value: 'choices',
-                                                      child: Text(
-                                                          'Ad privacy choices'))
-                                              ])
-                                    ])),
-                                SizedBox(height: compact ? 4 : 10),
-                                SizedBox(
-                                    height: compact ? 48 : 66,
-                                    child: Row(children: [
-                                      RouteStat(
-                                          title: 'LEVEL',
-                                          value: '${index + 1}'.padLeft(2, '0'),
-                                          icon: Icons.expand_more_rounded,
-                                          onTap: chooseLevel),
-                                      const SizedBox(width: 8),
-                                      RouteStat(
-                                          title: 'GOAL',
-                                          value: '${level.target}',
-                                          accent: routeMint),
-                                      const SizedBox(width: 8),
-                                      RouteStat(
-                                          title: 'MOVES LEFT',
-                                          value:
-                                              '${level.budget - board.moves}',
-                                          accent:
-                                              level.budget - board.moves <= 3
-                                                  ? const Color(0xffbc5a36)
-                                                  : null)
-                                    ])),
-                                SizedBox(height: compact ? 5 : 12),
-                                Expanded(child:
-                                    LayoutBuilder(builder: (context, space) {
-                                  final w = math.min(
-                                      space.maxWidth,
-                                      math.max(
-                                          0.0, (space.maxHeight - 2) / 1.2));
-                                  return Center(
-                                      child: SizedBox(
-                                          key: const Key('play-area'),
-                                          width: w,
-                                          child: RouteBoard(
-                                              level: level,
-                                              state: board,
-                                              onTap: tap,
-                                              selected: selected,
-                                              hinted: hinted)));
-                                })),
-                                SizedBox(
-                                    height: compact ? 34 : 48,
-                                    child: Row(children: [
-                                      Icon(
-                                          hinted != null
-                                              ? Icons.lightbulb_outline_rounded
-                                              : Icons.route_outlined,
-                                          size: 17,
-                                          color: routeMint),
-                                      const SizedBox(width: 8),
-                                      Expanded(
-                                          child: Text(message,
-                                              maxLines: 2,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: TextStyle(
-                                                  fontSize: compact ? 10 : 11,
-                                                  height: 1.25,
-                                                  color: routeInk)))
-                                    ])),
-                              ]));
-                        })),
-                        Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-                            child: Row(children: [
-                              RouteAction(
-                                  title: 'Undo',
-                                  icon: Icons.undo_rounded,
-                                  onTap: history.isEmpty ? null : undo),
-                              const SizedBox(width: 8),
-                              RouteAction(
-                                  title: 'Restart',
-                                  icon: Icons.restart_alt_rounded,
-                                  onTap: () => load(index)),
-                              const SizedBox(width: 8),
-                              RouteAction(
-                                  title: hintBusy ? 'Thinking…' : 'Hint',
-                                  icon: Icons.lightbulb_outline_rounded,
-                                  primary: true,
-                                  busy: hintBusy,
-                                  onTap: board.won(level) || hintBusy
-                                      ? null
-                                      : hint)
-                            ])),
-                        RouteBanner(visible: !guideShowing),
-                      ]))))));
+  Widget build(BuildContext context) => PopScope(
+      canPop: menu,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) home();
+      },
+      child: Scaffold(
+          body: RouteBackground(
+              chapter: index ~/ 6,
+              child: SafeArea(
+                  child: Center(
+                      child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 460),
+                          child: Column(children: [
+                            Expanded(
+                                child: menu
+                                    ? Column(children: [
+                                        Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                                20, 12, 12, 4),
+                                            child: Row(children: [
+                                              const Expanded(
+                                                  child: RouteBrand()),
+                                              IconButton(
+                                                  tooltip: 'How to play',
+                                                  onPressed: help,
+                                                  icon: const Icon(Icons
+                                                      .help_outline_rounded))
+                                            ])),
+                                        Padding(
+                                            padding: const EdgeInsets.symmetric(
+                                                horizontal: 20, vertical: 8),
+                                            child: SizedBox(
+                                                width: double.infinity,
+                                                child: FilledButton.icon(
+                                                    onPressed: resume,
+                                                    icon: const Icon(Icons
+                                                        .play_arrow_rounded),
+                                                    label: Text(
+                                                        'Continue · Level ${index + 1}')))),
+                                        Wrap(
+                                            alignment: WrapAlignment.center,
+                                            children: [
+                                              TextButton(
+                                                  onPressed: () => launchUrl(
+                                                      Uri.parse(
+                                                          'https://classic-2048-game.pages.dev/privacy/'),
+                                                      mode: LaunchMode
+                                                          .externalApplication),
+                                                  child: const Text('Privacy')),
+                                              if (RouteAds
+                                                  .instance.privacyRequired)
+                                                TextButton(
+                                                    onPressed: RouteAds.instance
+                                                        .privacyChoices,
+                                                    child: const Text(
+                                                        'Ad privacy')),
+                                              TextButton(
+                                                  onPressed: () =>
+                                                      showLicensePage(
+                                                          context: context,
+                                                          applicationName:
+                                                              'Merge Routes'),
+                                                  child: const Text('Licenses'))
+                                            ]),
+                                        Expanded(
+                                            child: RoutePicker(
+                                                current: index,
+                                                unlocked: unlocked,
+                                                showClose: false,
+                                                onPick: (n) {
+                                                  if (n == index) {
+                                                    resume();
+                                                  } else {
+                                                    load(n);
+                                                  }
+                                                })),
+                                      ])
+                                    : Column(children: [
+                                        Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                                8, 8, 16, 4),
+                                            child: SizedBox(
+                                                height: 52,
+                                                child: Row(children: [
+                                                  IconButton(
+                                                      tooltip: 'Main menu',
+                                                      onPressed: rewardBusy ||
+                                                              motion != null
+                                                          ? null
+                                                          : home,
+                                                      icon: const Icon(
+                                                          Icons.home_rounded)),
+                                                  RouteStat(
+                                                      title: 'LEVEL',
+                                                      value: '${index + 1}'),
+                                                  const SizedBox(width: 8),
+                                                  RouteStat(
+                                                      title: 'GOAL',
+                                                      value: '${level.target}',
+                                                      accent: routeMint),
+                                                  const SizedBox(width: 8),
+                                                  RouteStat(
+                                                      title: 'MOVES',
+                                                      value:
+                                                          '${level.budget - board.moves}')
+                                                ]))),
+                                        Expanded(
+                                            child: Padding(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 16),
+                                                child: LayoutBuilder(
+                                                    builder: (c, space) {
+                                                  final w = math.min(
+                                                      space.maxWidth,
+                                                      math.max(
+                                                          0.0,
+                                                          (space.maxHeight -
+                                                                  2) /
+                                                              1.2));
+                                                  return Center(
+                                                      child: SizedBox(
+                                                          key: const Key(
+                                                              'play-area'),
+                                                          width: w,
+                                                          child: RouteBoard(
+                                                              level: level,
+                                                              state: board,
+                                                              onTap: tap,
+                                                              selected:
+                                                                  selected,
+                                                              hinted: hinted,
+                                                              motion: motion,
+                                                              onMotionEnd:
+                                                                  finishMotion)));
+                                                }))),
+                                        Padding(
+                                            padding: const EdgeInsets.fromLTRB(
+                                                16, 4, 16, 8),
+                                            child: Row(children: [
+                                              RouteAction(
+                                                  title: 'Undo',
+                                                  icon: Icons
+                                                      .video_library_rounded,
+                                                  onTap: history.isEmpty ||
+                                                          rewardBusy ||
+                                                          motion != null
+                                                      ? null
+                                                      : () => rewarded('Undo')),
+                                              const SizedBox(width: 8),
+                                              RouteAction(
+                                                  title: 'Restart',
+                                                  icon:
+                                                      Icons.restart_alt_rounded,
+                                                  onTap: rewardBusy ||
+                                                          motion != null
+                                                      ? null
+                                                      : () => load(index)),
+                                              const SizedBox(width: 8),
+                                              RouteAction(
+                                                  title: rewardBusy
+                                                      ? 'Ad…'
+                                                      : hintBusy
+                                                          ? 'Thinking…'
+                                                          : 'Hint',
+                                                  icon: Icons
+                                                      .ondemand_video_rounded,
+                                                  primary: true,
+                                                  busy: rewardBusy || hintBusy,
+                                                  onTap: hinted != null ||
+                                                          board.won(level) ||
+                                                          board.moves >=
+                                                              level.budget ||
+                                                          rewardBusy ||
+                                                          hintBusy ||
+                                                          motion != null
+                                                      ? null
+                                                      : () => rewarded('Hint'))
+                                            ])),
+                                      ])),
+                            RouteBanner(visible: !guideShowing && !rewardBusy),
+                          ])))))));
 
   void undo() {
     if (history.isEmpty) return;
@@ -417,29 +542,12 @@ class _GameState extends State<Game> {
                     },
                     onRoutes: () {
                       Navigator.pop(dialogContext);
-                      chooseLevel();
+                      home();
                     }))));
     resultShowing = false;
   }
 
-  void chooseLevel() {
-    showModalBottomSheet<void>(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: const Color(0xfffff7dd),
-        showDragHandle: true,
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        builder: (context) => SizedBox(
-            height: MediaQuery.sizeOf(context).height * .88,
-            child: RoutePicker(
-                current: index,
-                unlocked: unlocked,
-                onPick: (n) {
-                  Navigator.pop(context);
-                  load(n);
-                })));
-  }
+  void chooseLevel() => home();
 
   void help() => showGuide();
 }

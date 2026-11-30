@@ -15,36 +15,81 @@ BoxDecoration routeCard({Color? accent}) =>
               color: Color(0xffb19b78), blurRadius: 0, offset: Offset(0, 4))
         ]);
 
-class RouteBackground extends StatelessWidget {
+class RouteBackground extends StatefulWidget {
   final Widget child;
   final int chapter;
   const RouteBackground({super.key, required this.child, this.chapter = 0});
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-      decoration: const BoxDecoration(
-          gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-            Color(0xffbdeaff),
-            Color(0xffe2f6ff),
-            Color(0xffd2f3ec)
-          ])),
-      child: Stack(children: [
-        Positioned.fill(
-            child: IgnorePointer(
-                child: CustomPaint(painter: _Landscape(chapter)))),
-        child
-      ]));
+  State<RouteBackground> createState() => _RouteBackgroundState();
+}
+
+class _RouteBackgroundState extends State<RouteBackground>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController clock =
+      AnimationController(vsync: this, duration: const Duration(seconds: 32));
+  Offset look = Offset.zero;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      clock.stop();
+    } else if (!clock.isAnimating) {
+      clock.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    clock.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Listener(
+      onPointerMove: (event) {
+        if (MediaQuery.disableAnimationsOf(context)) return;
+        final size = MediaQuery.sizeOf(context);
+        setState(() => look = Offset((event.position.dx / size.width - .5) * 8,
+            (event.position.dy / size.height - .5) * 5));
+      },
+      onPointerUp: (_) {
+        if (look != Offset.zero) setState(() => look = Offset.zero);
+      },
+      child: DecoratedBox(
+          decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                Color(0xffbdeaff),
+                Color(0xffe2f6ff),
+                Color(0xffd2f3ec)
+              ])),
+          child: Stack(children: [
+            Positioned.fill(
+                child: IgnorePointer(
+                    child: CustomPaint(
+                        painter: _Landscape(widget.chapter, clock, look)))),
+            widget.child
+          ])));
 }
 
 class _Landscape extends CustomPainter {
   final int chapter;
-  _Landscape(this.chapter);
+  final Animation<double> clock;
+  final Offset look;
+  _Landscape(this.chapter, this.clock, this.look) : super(repaint: clock);
   @override
   void paint(Canvas c, Size s) {
+    final phase = clock.value * math.pi * 2;
     for (var n = 0; n < 6; n++) {
-      final x = (n * 137.0 + 24) % s.width, y = 48.0 + n * 109;
+      final x = ((n * 137.0 +
+                      24 +
+                      clock.value * (s.width + 140) * (n.isEven ? 1 : 2)) %
+                  (s.width + 140)) -
+              70 +
+              look.dx * (n.isEven ? .3 : .7),
+          y = 48.0 + n * 109 + math.sin(phase + n) * 3 + look.dy * .4;
       final paint = Paint()..color = Colors.white.withValues(alpha: .65);
       c.drawOval(
           Rect.fromCenter(center: Offset(x, y), width: 78, height: 22), paint);
@@ -54,7 +99,11 @@ class _Landscape extends CustomPainter {
     for (var n = 0; n < 3; n++) {
       final p = Path()..moveTo(-20, s.height * (.82 + n * .07));
       for (var x = -20.0; x < s.width + 40; x += 15) {
-        p.lineTo(x, s.height * (.82 + n * .07) + math.sin(x * .012 + n) * 24);
+        p.lineTo(
+            x,
+            s.height * (.82 + n * .07) +
+                math.sin(x * .012 + n + math.sin(phase) * .08) * 24 +
+                look.dy * (n + 1) * .5);
       }
       p.lineTo(s.width, s.height);
       p.lineTo(0, s.height);
@@ -69,10 +118,26 @@ class _Landscape extends CustomPainter {
             ][n]
                 .withValues(alpha: .5));
     }
+    for (var i = 0; i < 32; i++) {
+      final x = i * s.width / 31, y = s.height - 3 + (i % 3) * 4;
+      final wind = math.sin(phase * 5 + i * .6) * 6 + look.dx * .3;
+      final blade = Path()
+        ..moveTo(x - 2, y)
+        ..quadraticBezierTo(
+            x - 5 + wind * .5, y - 14, x + wind, y - 24 - (i % 4) * 3)
+        ..quadraticBezierTo(x + 3 + wind * .5, y - 12, x + 2, y)
+        ..close();
+      c.drawPath(
+          blade,
+          Paint()
+            ..color =
+                i.isEven ? const Color(0xff6fba8d) : const Color(0xff8ac678));
+    }
   }
 
   @override
-  bool shouldRepaint(_Landscape old) => old.chapter != chapter;
+  bool shouldRepaint(_Landscape old) =>
+      old.chapter != chapter || old.look != look;
 }
 
 class RouteBrand extends StatelessWidget {
@@ -263,7 +328,7 @@ class RouteResult extends StatelessWidget {
                 Text(
                     won
                         ? '$moves moves · ${budget - moves} to spare'
-                        : 'Out of moves. Undo is always free.',
+                        : 'Out of moves. Retry, or close to use rewarded Undo.',
                     style: const TextStyle(fontSize: 12, color: routeMuted))
               ]))
         ]),
@@ -291,11 +356,13 @@ class RouteResult extends StatelessWidget {
 class RoutePicker extends StatelessWidget {
   final int current, unlocked;
   final ValueChanged<int> onPick;
+  final bool showClose;
   const RoutePicker(
       {super.key,
       required this.current,
       required this.unlocked,
-      required this.onPick});
+      required this.onPick,
+      this.showClose = true});
   @override
   Widget build(BuildContext context) => SafeArea(
           child:
@@ -316,9 +383,10 @@ class RoutePicker extends StatelessWidget {
                     Text('${unlocked + 1} of ${routeLevels.length} unlocked',
                         style: const TextStyle(fontSize: 12, color: routeMuted))
                   ])),
-              IconButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, color: routeMuted))
+              if (showClose)
+                IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.close_rounded, color: routeMuted))
             ])),
         Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

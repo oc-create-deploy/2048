@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'routes_model.dart';
+import 'route_motion.dart';
 import 'route_board.dart';
 import 'route_widgets.dart';
 
@@ -21,6 +22,7 @@ class RouteGuide extends StatefulWidget {
 class _RouteGuideState extends State<RouteGuide> {
   final controller = PageController();
   int page = 0;
+  final motions = <RouteMotion?>[null, null, null, null];
   final boards = [for (final l in _lessons) RouteState(Map.of(l.tiles), 0)];
   final selected = <int?>[null, null, null, null],
       hinted = <int?>[null, null, null, null];
@@ -36,11 +38,11 @@ class _RouteGuideState extends State<RouteGuide> {
     'Try it: tap one 8, then the other. Equal blocks merge. The gate opens when you make the goal.',
     'Ice is a frozen surface, not a wall. Slide across it, stop at the edge, then turn toward the exit.',
     'Enter the amber cell from below. Once on it, leave in the arrow direction—not the way you came.',
-    'Hints show a move, not an automatic action. Undo and Restart are free—experiment without pressure.',
+    'Hints show a move, not an automatic action. In the real game, watch an ad for each Hint or Undo. These practice tools are free; Restart is always free.',
   ];
   void tap(int p) {
     final n = page, l = _lessons[n], b = boards[n];
-    if (b.won(l)) return;
+    if (b.won(l) || motions[n] != null) return;
     if (hinted[n] != null && selected[n] == p) return;
     final next = selected[n] == null ? null : b.move(l, selected[n]!, p);
     setState(() {
@@ -48,6 +50,9 @@ class _RouteGuideState extends State<RouteGuide> {
       if (next != null) {
         histories[n].add(b);
         boards[n] = next;
+        if (!MediaQuery.disableAnimationsOf(context)) {
+          motions[n] = RouteMotion(l, b, next, selected[n]!, p);
+        }
         selected[n] = null;
         hinted[n] = null;
       } else if (b.tiles.containsKey(p)) {
@@ -64,6 +69,11 @@ class _RouteGuideState extends State<RouteGuide> {
   }
 
   String coach(int n) {
+    if (motions[n] != null) {
+      return motions[n]!.icy
+          ? 'Gliding across the ice…'
+          : 'Watch the blocks move…';
+    }
     final b = boards[n];
     if (b.won(_lessons[n])) return 'Route clear. That’s the idea!';
     if (errors[n] != null) return errors[n]!;
@@ -102,6 +112,7 @@ class _RouteGuideState extends State<RouteGuide> {
   }
 
   void reset(int n) => setState(() {
+        motions[n] = null;
         boards[n] = RouteState(Map.of(_lessons[n].tiles), 0);
         selected[n] = null;
         hinted[n] = null;
@@ -258,6 +269,14 @@ class _RouteGuideState extends State<RouteGuide> {
                                                           rows: 3,
                                                           level: _lessons[n],
                                                           state: boards[n],
+                                                          motion: motions[n],
+                                                          onMotionEnd: () {
+                                                            if (mounted) {
+                                                              setState(() =>
+                                                                  motions[n] =
+                                                                      null);
+                                                            }
+                                                          },
                                                           selected: selected[n],
                                                           hinted: hinted[n],
                                                           onTap: (p) {
@@ -366,7 +385,7 @@ class _RouteGuideState extends State<RouteGuide> {
                                                                   ? 'Ice stops at walls, board edges, locked gates, or an equal-tile merge.'
                                                                   : n == 2
                                                                       ? 'You can enter from any side. Leaving and passing through must follow the arrow.'
-                                                                      : 'Real routes have a move limit. Hints never spend a move. Reopen these lessons from Help.',
+                                                                      : 'Real routes have a move limit. Hint and Undo each require a rewarded ad. Open Help from the main menu.',
                                                           style: const TextStyle(
                                                               fontSize: 11,
                                                               height: 1.45,

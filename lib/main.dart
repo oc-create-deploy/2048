@@ -20,7 +20,8 @@ Future<void> main() async {
 
 class GameApp extends StatelessWidget {
   final Box<dynamic>? progress;
-  const GameApp({super.key, this.progress});
+  final Future<bool> Function()? rewardGate;
+  const GameApp({super.key, this.progress, this.rewardGate});
   @override
   Widget build(BuildContext context) => MaterialApp(
         title: 'Merge Routes',
@@ -31,6 +32,6 @@ class GameApp extends StatelessWidget {
             fontFamily: 'Fredoka',
             scaffoldBackgroundColor: const Color(0xffdaf4ff),
             colorSchemeSeed: const Color(0xfff4ad48)),
-        home: Game(progress: progress),
+        home: Game(progress: progress, rewardGate: rewardGate),
       );
 }

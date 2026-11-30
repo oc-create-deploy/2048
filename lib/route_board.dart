@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'routes_model.dart';
 import 'route_art.dart';
+import 'route_motion.dart';
 
 const routeInk = Color(0xff253c60),
     routeMuted = Color(0xff50688b),
@@ -14,13 +15,15 @@ List<Color> tileColors(int value) => const [
       [Color(0xffffb7a9), Color(0xfff58e87)],
     ][((math.log(value) / math.ln2).round() - 1) % 5];
 
-class RouteBoard extends StatelessWidget {
+class RouteBoard extends StatefulWidget {
   final RouteLevel level;
   final RouteState state;
   final int? selected, hinted;
   final ValueChanged<int> onTap;
   final int rows;
   final String keyPrefix;
+  final RouteMotion? motion;
+  final VoidCallback? onMotionEnd;
   const RouteBoard(
       {super.key,
       required this.level,
@@ -29,12 +32,63 @@ class RouteBoard extends StatelessWidget {
       this.selected,
       this.hinted,
       this.rows = 6,
-      this.keyPrefix = 'route-cell'});
+      this.keyPrefix = 'route-cell',
+      this.motion,
+      this.onMotionEnd});
+  @override
+  State<RouteBoard> createState() => _RouteBoardState();
+}
+
+class _RouteBoardState extends State<RouteBoard> with TickerProviderStateMixin {
+  late final AnimationController slide = AnimationController(
+      vsync: this, duration: const Duration(milliseconds: 360))
+    ..addStatusListener((s) {
+      if (s == AnimationStatus.completed && widget.motion != null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) widget.onMotionEnd?.call();
+        });
+      }
+    });
+  late final AnimationController frost =
+      AnimationController(vsync: this, duration: const Duration(seconds: 4));
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.disableAnimationsOf(context)) {
+      frost.stop();
+    } else if (!frost.isAnimating) {
+      frost.repeat();
+    }
+  }
+
+  @override
+  void didUpdateWidget(RouteBoard old) {
+    super.didUpdateWidget(old);
+    if (widget.motion != null && !identical(widget.motion, old.motion)) {
+      slide.duration = Duration(
+          milliseconds: widget.motion!.icy
+              ? 720
+              : widget.motion!.merged
+                  ? 440
+                  : 340);
+      slide.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    slide.dispose();
+    frost.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, box) {
-        final gap = rows < 6 ? 5.0 : 7.0,
+        final gap = widget.rows < 6 ? 5.0 : 7.0,
             cell = (box.maxWidth - 18 - gap * 4) / 5;
-        final height = cell * rows + gap * (rows - 1);
+        final height = cell * widget.rows + gap * (widget.rows - 1);
+        Offset center(int p) => Offset((p % 5) * (cell + gap) + cell / 2,
+            (p ~/ 5) * (cell + gap) + cell / 2);
         return Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
@@ -52,34 +106,195 @@ class RouteBoard extends StatelessWidget {
                 ]),
             child: SizedBox(
                 height: height,
-                child: Stack(children: [
-                  GridView.builder(
-                      padding: EdgeInsets.zero,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: rows * 5,
-                      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 5,
-                          crossAxisSpacing: gap,
-                          mainAxisSpacing: gap),
-                      itemBuilder: (context, p) => RouteCell(
-                          key: Key('$keyPrefix-$p'),
-                          position: p,
-                          level: level,
-                          state: state,
-                          selected: selected == p,
-                          hintSource: selected == p && hinted != null,
-                          hintTarget: hinted == p,
-                          legal: selected != null &&
-                              state.move(level, selected!, p) != null,
-                          onTap: () => onTap(p))),
-                  if (selected != null && hinted != null)
-                    Positioned.fill(
-                        child: IgnorePointer(
-                            child: CustomPaint(
-                                painter:
-                                    RouteConnector(selected!, hinted!, gap)))),
-                ])));
+                child: AnimatedBuilder(
+                    animation: slide,
+                    builder: (context, _) {
+                      final m = widget.motion, p = slide.value;
+                      final tiles = Map<int, int>.of(widget.state.tiles);
+                      if (m != null) {
+                        tiles.remove(m.to);
+                        if (m.merged && p < .75) {
+                          tiles[m.to] = m.before.tiles[m.to]!;
+                        }
+                      }
+                      final view = RouteState(tiles, widget.state.moves);
+                      final t = m != null && m.icy
+                          ? Curves.easeOutCubic.transform(p)
+                          : Curves.easeInOutCubic.transform(p);
+                      final position = m == null
+                          ? Offset.zero
+                          : Offset.lerp(center(m.from), center(m.to), t)!;
+                      return Stack(children: [
+                        GridView.builder(
+                            padding: EdgeInsets.zero,
+                            physics: const NeverScrollableScrollPhysics(),
+                            itemCount: widget.rows * 5,
+                            gridDelegate:
+                                SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 5,
+                                    crossAxisSpacing: gap,
+                                    mainAxisSpacing: gap),
+                            itemBuilder: (c, i) => RouteCell(
+                                key: Key('${widget.keyPrefix}-$i'),
+                                position: i,
+                                iceClock:
+                                    MediaQuery.disableAnimationsOf(context)
+                                        ? null
+                                        : frost,
+                                level: widget.level,
+                                state: view,
+                                selected: widget.selected == i,
+                                hintSource: widget.selected == i &&
+                                    widget.hinted != null,
+                                hintTarget: widget.hinted == i,
+                                legal: widget.selected != null &&
+                                    widget.state.move(widget.level,
+                                            widget.selected!, i) !=
+                                        null,
+                                onTap: () => widget.onTap(i))),
+                        Positioned.fill(
+                            child: IgnorePointer(
+                                child: CustomPaint(
+                                    painter: _IceSheen(
+                                        widget.level, cell, gap, frost),
+                                    isComplex: true))),
+                        if (widget.selected != null && widget.hinted != null)
+                          Positioned.fill(
+                              child: IgnorePointer(
+                                  child: CustomPaint(
+                                      painter: RouteConnector(widget.selected!,
+                                          widget.hinted!, gap)))),
+                        if (m != null && m.icy)
+                          Positioned.fill(
+                              child: IgnorePointer(
+                                  child: CustomPaint(
+                                      painter: _GlideTrail(
+                                          center(m.from), position, cell)))),
+                        if (m != null)
+                          Positioned(
+                              key: const Key('moving-tile'),
+                              left: position.dx - cell / 2,
+                              top: position.dy - cell / 2,
+                              width: cell,
+                              height: cell,
+                              child: IgnorePointer(
+                                  child: Transform.scale(
+                                      scale: m.merged && p > .7
+                                          ? 1 +
+                                              math.sin(((p - .7) / .3).clamp(0.0, 1.0) * math.pi) *
+                                                  .16
+                                          : 1,
+                                      child: Container(
+                                          decoration: BoxDecoration(
+                                              gradient: LinearGradient(colors: tileColors(m.merged && p > .8 ? m.after.tiles[m.to]! : m.value)),
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(color: routeInk, width: 2),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                    color: Color(0x55344d73),
+                                                    offset: Offset(0, 3),
+                                                    blurRadius: 3)
+                                              ]),
+                                          child: Center(
+                                              child: Padding(
+                                                  padding: const EdgeInsets.all(4),
+                                                  child: FittedBox(child: Text('${m.merged && p > .8 ? m.after.tiles[m.to] : m.value}', style: const TextStyle(fontSize: 30, color: routeInk, fontWeight: FontWeight.w800))))))))),
+                        if (m != null && m.merged && p > .7)
+                          Positioned.fill(
+                              child: IgnorePointer(
+                                  child: CustomPaint(
+                                      painter: _MergeBurst(center(m.to), cell,
+                                          ((p - .7) / .3).clamp(0.0, 1.0))))),
+                        if (m != null &&
+                            m.unlocked &&
+                            m.level.gate != null &&
+                            p > .7)
+                          Positioned.fill(
+                              child: IgnorePointer(
+                                  child: CustomPaint(
+                                      painter: _MergeBurst(
+                                          center(m.level.gate!),
+                                          cell,
+                                          ((p - .7) / .3).clamp(0.0, 1.0))))),
+                      ]);
+                    })));
       });
+}
+
+class _IceSheen extends CustomPainter {
+  final RouteLevel level;
+  final double cell, gap;
+  final Animation<double> clock;
+  _IceSheen(this.level, this.cell, this.gap, this.clock)
+      : super(repaint: clock);
+  @override
+  void paint(Canvas c, Size s) {
+    for (final i in level.ice) {
+      final r = Rect.fromLTWH(
+          i % 5 * (cell + gap), i ~/ 5 * (cell + gap), cell, cell);
+      c.save();
+      c.clipRRect(RRect.fromRectAndRadius(r, const Radius.circular(9)));
+      final x = r.left + (clock.value * 1.8 - .4) * cell;
+      c.drawLine(
+          Offset(x, r.bottom),
+          Offset(x + cell * .5, r.top),
+          Paint()
+            ..color = Colors.white.withValues(alpha: .35)
+            ..strokeWidth = 3);
+      final a = math.sin(clock.value * math.pi * 2 + i) * .2 + .25;
+      c.drawCircle(Offset(r.left + cell * .75, r.top + cell * .25), 1.8,
+          Paint()..color = Colors.white.withValues(alpha: a));
+      c.restore();
+    }
+  }
+
+  @override
+  bool shouldRepaint(_IceSheen old) => old.level != level || old.cell != cell;
+}
+
+class _GlideTrail extends CustomPainter {
+  final Offset start, end;
+  final double cell;
+  _GlideTrail(this.start, this.end, this.cell);
+  @override
+  void paint(Canvas c, Size s) {
+    final v = end - start;
+    if (v.distance < 1) return;
+    final u = v / v.distance;
+    final tail = end - u * math.min(v.distance, cell * 1.5);
+    for (final offset in [-.18, .18]) {
+      final n = Offset(-u.dy, u.dx) * cell * offset;
+      c.drawLine(
+          tail + n,
+          end + n,
+          Paint()
+            ..color = const Color(0xff65c9ef).withValues(alpha: .65)
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_GlideTrail old) => old.end != end;
+}
+
+class _MergeBurst extends CustomPainter {
+  final Offset point;
+  final double cell, p;
+  _MergeBurst(this.point, this.cell, this.p);
+  @override
+  void paint(Canvas c, Size s) {
+    for (var n = 0; n < 8; n++) {
+      final a = n * math.pi / 4;
+      final d = cell * (.3 + p * .55);
+      final v = point + Offset(math.cos(a), math.sin(a)) * d;
+      c.drawCircle(v, (1 - p) * 3,
+          Paint()..color = const Color(0xffffbd48).withValues(alpha: 1 - p));
+    }
+  }
+
+  @override
+  bool shouldRepaint(_MergeBurst old) => old.p != p;
 }
 
 class RouteCell extends StatelessWidget {
@@ -88,6 +303,7 @@ class RouteCell extends StatelessWidget {
   final RouteState state;
   final bool selected, hintSource, hintTarget, legal;
   final VoidCallback onTap;
+  final Animation<double>? iceClock;
   const RouteCell(
       {super.key,
       required this.position,
@@ -97,7 +313,8 @@ class RouteCell extends StatelessWidget {
       this.selected = false,
       this.hintSource = false,
       this.hintTarget = false,
-      this.legal = false});
+      this.legal = false,
+      this.iceClock});
   @override
   Widget build(BuildContext context) {
     final p = position,
@@ -108,6 +325,15 @@ class RouteCell extends StatelessWidget {
         locked = gate && !state.gateOpen(level),
         exit = p == level.exit,
         value = state.tiles[p];
+    Widget number(Widget child) => frost && iceClock != null
+        ? AnimatedBuilder(
+            animation: iceClock!,
+            child: child,
+            builder: (context, child) => Transform.translate(
+                offset: Offset(math.sin(iceClock!.value * math.pi * 2) * 1.2,
+                    math.sin(iceClock!.value * math.pi * 4) * .6),
+                child: child))
+        : child;
     final terrain = frost || direction != null;
     final colors = wall
         ? const [Color(0xffa6bed0), Color(0xff8faabb)]
@@ -184,8 +410,8 @@ class RouteCell extends StatelessWidget {
                                     ? FittedBox(
                                         child: Column(
                                             mainAxisSize: MainAxisSize.min,
-                                            mainAxisAlignment: MainAxisAlignment
-                                                .center,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
                                             children: [
                                             FittedBox(
                                                 child: Text('${level.target}',
@@ -203,12 +429,10 @@ class RouteCell extends StatelessWidget {
                                                     letterSpacing: 1.5)),
                                           ]))
                                     : value != null
-                                        ? Padding(
+                                        ? number(Padding(
                                             padding: EdgeInsets.fromLTRB(
                                                 3,
-                                                terrain ||
-                                                        hintSource ||
-                                                        hintTarget
+                                                terrain || hintSource || hintTarget
                                                     ? 10
                                                     : 0,
                                                 3,
@@ -221,23 +445,24 @@ class RouteCell extends StatelessWidget {
                                                             : const Color(
                                                                 0xff263957),
                                                         fontSize: 30,
-                                                        fontWeight: FontWeight
-                                                            .w800,
-                                                        letterSpacing: -.8))))
+                                                        fontWeight:
+                                                            FontWeight.w800,
+                                                        letterSpacing: -.8)))))
                                         : gate
-                                            ? const Icon(
-                                                Icons.lock_open_rounded,
-                                                size: 18,
-                                                color: Color(0xff5b7484))
+                                            ? TweenAnimationBuilder<double>(
+                                                key: ValueKey('open-$p'),
+                                                tween: Tween(begin: .5, end: 1),
+                                                duration: Duration(
+                                                    milliseconds: MediaQuery.disableAnimationsOf(context)
+                                                        ? 0
+                                                        : 600),
+                                                curve: Curves.elasticOut,
+                                                builder: (context, v, child) => Transform.scale(
+                                                    scale: v, child: child),
+                                                child: const Icon(Icons.lock_open_rounded,
+                                                    size: 18, color: routeMint))
                                             : legal
-                                                ? Container(
-                                                    width: 5,
-                                                    height: 5,
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                            color: routeMint,
-                                                            shape: BoxShape
-                                                                .circle))
+                                                ? Container(width: 5, height: 5, decoration: const BoxDecoration(color: routeMint, shape: BoxShape.circle))
                                                 : null),
                       if (hintSource || hintTarget)
                         Align(
