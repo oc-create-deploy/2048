@@ -4,14 +4,14 @@ Replaces the classic 2048 entry point with an independent deterministic route-pu
 
 ## Implemented
 - Navy/teal forest-and-mountain header, 5×6 board, ice tiles, stone walls, glowing selection/exit, gate, route arrows, objective panel and Undo / Restart / Hint controls based on the selected first concept.
-- Tap a tile then any straight reachable destination; matching tiles merge. No random spawning. A gate opens when a 32 exists; only 32 may enter the exit.
+- Tap a tile then any straight reachable destination; matching tiles merge. No random spawning. A gate opens when the level target exists; only that target may enter the exit. Targets now range from 32 to 2048.
 - 36 authored puzzles, finite move budgets, sequential unlocks and level picker.
 - Local Hive persistence of unlocked levels, current board and moves; undo history is session-only.
 - Breadth-first shortest-solution hints. Pure engine separate from UI.
 - Display names updated on iOS, Android and web; bundle identifier retained. Candidate version 1.1.0+4.
 
 ## Validation
-- All 12 levels verified solvable inside their budgets by replaying solver output in a test.
+- All 36 levels verified solvable inside their budgets by replaying legal solution witnesses in the Dart engine. Historical build-specific results follow below.
 - Movement rules and budget tests; phone-sized widget merge/undo check.
 - Exact check results recorded below after completion.
 
@@ -48,3 +48,51 @@ No Apple upload or resubmission performed. Native iPhone/device QA, new release 
 - Analyzer clean and 14 tests passed, including every solution, difficulty invariants, migration, background isolate transfer and three phone layouts. Human difficulty/fun and physical-iPhone performance still require tester feedback.
 
 Build 5 host release web build passed; disposable local build outputs and completed earlier UI screenshots removed after result inspection.
+
+
+## Campaign revision 3 — 2026-11-30 (source update, not uploaded)
+
+### Findings
+The build-5 ramp intentionally preserved twelve introductory layouts and a fixed
+32 goal. Most subsequent puzzles used four identical 8s; larger level numbers did
+not introduce new movement constraints. This made the early campaign too gentle.
+
+### Changes
+- Level 1 alone stays unchanged. Levels 2–36 are replaced with 35 distinct branching floor
+  plans, side pockets/loops, competing merge locations and mixed ordered chains.
+- Level 2 starts a five-tile 64 chain. Level 3 introduces six tiles, including
+  2,2,4,8,16,32. Later starts mix values through 1024; goals progress through
+  64,128,256,512,1024,2048. Larger numbers are variety, not a substitute for
+  route/merge-order constraints.
+- Functional ice starts at level 3: it can be crossed but an empty ice cell cannot
+  be a stopping point (merging there is legal). Gold one-way cells constrain
+  entry, traversal and departure. Existing walls and target-locked gates remain.
+- Levels 2–7 permit one extra move over the independently solved shortest route;
+  levels 8–36 require the shortest move count. Unlimited undo/restart/hints stay.
+- Goal text, exit labels, gate logic and help now use the actual level target.
+  Tile value families have distinct colors; four-digit numbers scale to fit.
+- Campaign revision 3 resets only an old in-progress level 2 or later. Unlocked
+  progress and unchanged level-1 saves are retained. No random runtime spawning.
+
+### Validation / boundary
+Independent offline search authored legal solution witnesses; all 36 replay in
+the actual Dart engine. Focused rules/save/hint and phone-widget checks passed,
+including playing through the level-2/3 ramp and 320×568,390×844,430×932 layouts.
+Analyzer and release web build passed. Rendered small-phone and high-target
+previews were inspected. This proves legal completion/layout, not human-rated
+fun/difficulty or physical-iPhone performance. No Apple upload, submission, live
+store edits or distribution build-number change was performed.
+
+Temporary preview harness iterations hit fake-time/Hive cleanup stalls and a mock
+Box field-name compilation error; those were harness issues, not product passes.
+The corrected in-memory preview harness completed three screens. Completed local
+preview/build artifacts are removed after inspection, per workspace policy.
+
+Final revision-3 check record: 35 distinct redesigned floor plans plus unchanged
+level 1; 34 ice boards, 17 one-way boards, 23 target-gated boards. Final focused
+run: 11 permanent checks + 3 disposable visual previews passed (14 total, 13s),
+including all 36 legal witnesses. Analyzer clean; exact final release web build
+passed. Host-only hint probes on levels 2/3/13/36 returned legal shortest routes
+in 526/273/72/39ms; these timings are not iPhone performance claims. Screens for
+levels 3 (320px), 4 and 36 (390px) inspected. All completed disposable preview,
+search and web-build artifacts cleaned; source witnesses remain in tests.

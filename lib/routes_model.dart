@@ -5,7 +5,16 @@ class RouteLevel {
   final Map<int, int> tiles;
   final int budget;
   final int? gate;
-  const RouteLevel(this.path, this.tiles, this.budget, [this.gate]);
+  // Ice may be crossed, but only a merge can stop there. Arrows constrain
+  // both entering and leaving a cell, including intermediate cells in a slide.
+  final int target;
+  final Set<int> ice;
+  final Map<int, int> directions;
+  const RouteLevel(this.path, this.tiles, this.budget,
+      [this.gate,
+      this.target = 32,
+      this.ice = const {},
+      this.directions = const {}]);
   int get exit => path.last;
   static final _wallCache = Expando<Set<int>>();
   Set<int> get walls => _wallCache[this] ??= {
@@ -14,123 +23,291 @@ class RouteLevel {
       };
 }
 
-// Authored corridors: no random spawns, all puzzle state is deterministic.
+// Authored branching routes. Level 1 teaches merging; level 2 starts the challenge.
 final routeLevels = <RouteLevel>[
   const RouteLevel([0, 1, 2, 3, 4, 9, 14, 19, 24, 29], {0: 16, 3: 16}, 6),
-  const RouteLevel([0, 5, 10, 15, 20, 25, 26, 27, 28, 29], {0: 16, 15: 16}, 6),
+  // 2: shortest 9, target 64; ordered chain and constrained routing.
   const RouteLevel(
-      [0, 1, 2, 7, 12, 17, 22, 27, 28, 29], {0: 16, 7: 8, 17: 8}, 8),
+      [4, 6, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22, 25, 27, 28, 29],
+      {4: 4, 11: 4, 15: 8, 21: 16, 27: 32},
+      10,
+      null,
+      64,
+      {},
+      {}),
+  // 3: shortest 13, target 64; ordered chain and constrained routing.
+  const RouteLevel([3, 4, 9, 13, 14, 16, 17, 18, 19, 21, 23, 26, 27, 28, 29],
+      {16: 2, 19: 2, 17: 4, 21: 8, 13: 16, 4: 32}, 14, 28, 64, {23}, {}),
+  // 4: shortest 12, target 64; ordered chain and constrained routing.
+  const RouteLevel([0, 1, 6, 7, 8, 9, 11, 12, 13, 16, 18, 21, 22, 23, 28, 4],
+      {0: 4, 7: 4, 28: 8, 18: 16, 1: 32}, 13, 9, 64, {23}, {22: -1}),
+  // 5: shortest 9, target 64; ordered chain and constrained routing.
   const RouteLevel(
-      [4, 3, 2, 7, 12, 11, 10, 15, 20, 25], {4: 16, 12: 8, 10: 8}, 9),
-  const RouteLevel([0, 5, 10, 11, 12, 7, 2, 3, 4, 9, 14, 19, 24, 29],
-      {0: 16, 11: 16}, 10, 24),
-  const RouteLevel([4, 9, 14, 13, 12, 17, 22, 21, 20, 25, 26, 27, 28, 29],
-      {4: 16, 13: 8, 17: 8}, 12, 28),
-  const RouteLevel([0, 1, 2, 3, 4, 9, 14, 13, 12, 11, 10, 15, 20, 25],
-      {0: 8, 2: 8, 9: 16}, 12, 20),
-  const RouteLevel([0, 5, 10, 15, 20, 21, 22, 17, 12, 7, 2, 3, 4],
-      {0: 16, 15: 8, 22: 8}, 12, 3),
-  const RouteLevel([0, 1, 2, 7, 12, 13, 14, 19, 24, 23, 22, 27, 28, 29],
-      {0: 8, 7: 8, 14: 16}, 13, 28),
-  const RouteLevel([4, 3, 2, 1, 0, 5, 10, 11, 12, 17, 22, 27, 28, 29],
-      {4: 16, 1: 8, 11: 8}, 13, 28),
-  const RouteLevel([0, 5, 10, 11, 12, 7, 2, 3, 4, 9, 14, 19, 24, 29],
-      {0: 8, 10: 8, 12: 16}, 14, 24),
-  const RouteLevel([0, 1, 2, 7, 12, 11, 16, 21, 22, 23, 18, 13, 14, 19, 24, 29],
-      {0: 8, 7: 8, 16: 16}, 16, 24),
-  const RouteLevel([0, 1, 2, 6, 7, 11, 12, 17, 18, 19, 24, 29],
-      {0: 8, 2: 8, 12: 8, 17: 8}, 7, 24),
-  const RouteLevel([4, 9, 13, 14, 16, 17, 18, 19, 21, 23, 26, 27, 28, 29],
-      {4: 8, 14: 8, 18: 8, 21: 8}, 9, 28),
-  const RouteLevel([0, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 2],
-      {0: 8, 10: 8, 12: 8, 14: 8}, 6, 3),
-  const RouteLevel([0, 1, 2, 3, 7, 8, 12, 13, 18, 20, 21, 22, 23, 25],
-      {0: 8, 2: 8, 8: 8, 23: 8}, 8, 20),
-  const RouteLevel([2, 3, 4, 7, 11, 12, 15, 16, 17, 20, 22, 25, 26, 27, 28, 29],
-      {4: 8, 7: 8, 16: 8, 20: 8}, 10, 28),
-  const RouteLevel([0, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 19, 24, 29],
-      {0: 8, 15: 8, 12: 8, 8: 8}, 9, 24),
-  const RouteLevel([0, 1, 2, 7, 8, 12, 13, 14, 18, 19, 24, 26, 27, 28, 29, 25],
-      {0: 8, 7: 8, 14: 8, 24: 8}, 9, 26),
-  const RouteLevel([4, 6, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22, 27, 28, 29],
-      {4: 8, 13: 8, 10: 8, 20: 8}, 10, 28),
-  const RouteLevel([0, 1, 6, 7, 8, 9, 11, 12, 13, 16, 18, 21, 22, 23, 4],
-      {0: 8, 6: 8, 21: 8, 18: 8}, 8, 9),
-  const RouteLevel([3, 4, 5, 6, 7, 8, 11, 12, 13, 16, 18, 21, 22, 23, 0],
-      {4: 8, 8: 8, 23: 8, 16: 8}, 8, 5),
-  const RouteLevel([0, 5, 6, 7, 8, 9, 12, 13, 14, 17, 18, 19, 22, 27, 28, 29],
-      {0: 8, 7: 8, 14: 8, 18: 8}, 9, 28),
-  const RouteLevel([4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 22, 26, 27, 25],
-      {4: 8, 7: 8, 10: 8, 16: 8}, 9, 26),
-  const RouteLevel([0, 1, 2, 3, 4, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 25],
-      {0: 8, 3: 8, 14: 8, 18: 8}, 7, 20),
-  const RouteLevel([0, 1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 17, 18, 19, 24, 29],
-      {4: 8, 1: 8, 10: 8, 16: 8}, 7, 24),
+      [2, 3, 4, 7, 8, 11, 12, 15, 16, 17, 20, 22, 25, 26, 27, 28, 29],
+      {8: 4, 17: 4, 20: 8, 26: 16, 3: 32},
+      10,
+      null,
+      64,
+      {22},
+      {12: 5}),
+  // 6: shortest 12, target 64; ordered chain and constrained routing.
+  const RouteLevel([0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 15, 16, 17, 18, 19, 24, 29],
+      {18: 4, 10: 4, 15: 8, 4: 16, 17: 32}, 13, 24, 64, {0}, {5: 5}),
+  // 7: shortest 12, target 64; ordered chain and constrained routing.
   const RouteLevel(
-      [0, 5, 7, 8, 9, 10, 11, 12, 15, 16, 17, 20, 22, 25, 26, 27, 4],
-      {0: 8, 15: 8, 26: 8, 17: 8},
-      8,
-      9),
+      [0, 1, 6, 7, 10, 11, 12, 13, 14, 15, 17, 19, 20, 21, 22, 24, 25, 29],
+      {20: 4, 6: 4, 1: 8, 17: 16, 13: 32},
+      13,
+      24,
+      64,
+      {10},
+      {11: -1}),
+  // 8: shortest 10, target 128; ordered chain and constrained routing.
+  const RouteLevel([0, 1, 2, 3, 7, 8, 12, 13, 18, 19, 20, 21, 22, 23, 25],
+      {18: 8, 22: 8, 21: 16, 3: 32, 13: 64}, 10, null, 128, {12}, {}),
+  // 9: shortest 11, target 128; ordered chain and constrained routing.
   const RouteLevel(
-      [4, 5, 6, 7, 9, 12, 13, 14, 17, 18, 19, 22, 24, 27, 28, 29, 0],
-      {4: 8, 19: 8, 28: 8, 17: 8},
-      8,
-      5),
-  const RouteLevel(
-      [0, 1, 2, 6, 7, 9, 11, 12, 14, 17, 19, 22, 24, 27, 28, 29, 4],
-      {0: 4, 7: 4, 22: 8, 29: 16},
-      7,
-      9),
-  const RouteLevel(
-      [2, 3, 4, 5, 7, 8, 10, 12, 13, 15, 17, 20, 22, 25, 26, 27, 0],
-      {4: 4, 7: 4, 22: 8, 25: 16},
-      7,
-      5),
-  const RouteLevel([0, 5, 6, 7, 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, 25],
-      {0: 4, 11: 4, 14: 8, 24: 16}, 7, 20),
-  const RouteLevel([4, 8, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 29],
-      {4: 4, 13: 4, 10: 8, 20: 16}, 7, 24),
-  const RouteLevel(
-      [0, 1, 6, 7, 10, 11, 12, 13, 14, 15, 17, 19, 20, 21, 22, 24, 29],
-      {0: 4, 11: 4, 20: 8, 12: 8, 1: 8},
+      [0, 1, 2, 3, 4, 5, 6, 10, 11, 15, 16, 17, 18, 19, 20, 24, 29],
+      {18: 8, 19: 8, 0: 16, 4: 32, 2: 64},
       11,
-      24),
+      24,
+      128,
+      {15},
+      {3: -1}),
+  // 10: shortest 10, target 128; ordered chain and constrained routing.
+  const RouteLevel([0, 1, 6, 7, 8, 9, 11, 12, 13, 16, 18, 21, 22, 23, 26, 4],
+      {22: 8, 26: 8, 21: 16, 0: 32, 6: 64}, 10, 9, 128, {11, 13}, {16: -5}),
+  // 11: shortest 10, target 128; ordered chain and constrained routing.
+  const RouteLevel([0, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 19, 2],
+      {14: 8, 11: 8, 7: 16, 3: 32, 10: 64}, 10, null, 128, {5, 19}, {12: -1}),
+  // 12: shortest 10, target 128; ordered chain and constrained routing.
+  const RouteLevel([0, 1, 6, 7, 8, 9, 11, 12, 13, 16, 18, 21, 22, 23, 24, 4],
+      {8: 8, 16: 8, 11: 16, 7: 32, 12: 64}, 10, 9, 128, {0, 1}, {6: -5}),
+  // 13: shortest 10, target 128; ordered chain and constrained routing.
   const RouteLevel(
-      [3, 4, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 20, 22, 23, 24, 25],
-      {4: 4, 13: 4, 24: 8, 12: 8, 3: 8},
+      [0, 1, 2, 6, 7, 9, 11, 12, 14, 17, 18, 19, 22, 24, 27, 28, 29, 4],
+      {6: 8, 14: 8, 27: 16, 7: 32, 19: 64},
+      10,
       9,
-      20),
+      128,
+      {1, 12},
+      {18: -1}),
+  // 14: shortest 10, target 256; ordered chain and constrained routing.
+  const RouteLevel([0, 1, 2, 6, 7, 8, 11, 12, 17, 18, 19, 24, 29],
+      {0: 16, 6: 16, 18: 32, 17: 64, 19: 128}, 10, null, 256, {1, 24}, {}),
+  // 15: shortest 13, target 256; ordered chain and constrained routing.
   const RouteLevel(
-      [0, 2, 3, 4, 5, 7, 9, 10, 11, 12, 14, 16, 17, 18, 19, 21, 22, 27, 28, 29],
-      {0: 4, 12: 4, 4: 8, 19: 8, 2: 8},
-      8,
-      28),
+      [0, 1, 5, 6, 7, 10, 11, 12, 13, 14, 19, 20, 21, 22, 23, 24, 25],
+      {1: 16, 24: 16, 14: 32, 22: 64, 12: 128},
+      13,
+      20,
+      256,
+      {19, 23},
+      {}),
+  // 16: shortest 12, target 256; ordered chain and constrained routing.
+  const RouteLevel([3, 4, 5, 6, 7, 8, 11, 12, 13, 16, 18, 19, 21, 22, 23, 0],
+      {4: 16, 21: 16, 12: 32, 3: 64, 11: 128}, 12, 5, 256, {6, 18}, {}),
+  // 17: shortest 12, target 256; ordered chain and constrained routing.
   const RouteLevel(
-      [0, 1, 2, 4, 5, 7, 9, 10, 12, 13, 14, 15, 16, 17, 18, 22, 23, 26, 27, 25],
-      {4: 4, 12: 4, 0: 8, 15: 8, 1: 8},
+      [0, 1, 2, 6, 7, 8, 9, 11, 12, 14, 17, 19, 22, 24, 27, 28, 29, 4],
+      {0: 16, 1: 16, 22: 32, 19: 64, 14: 128},
+      12,
+      null,
+      256,
+      {24, 27},
+      {6: 5}),
+  // 18: shortest 12, target 256; ordered chain and constrained routing.
+  const RouteLevel([4, 9, 12, 13, 14, 16, 17, 18, 19, 21, 23, 26, 27, 28, 29],
+      {9: 16, 26: 16, 4: 32, 23: 64, 14: 128}, 12, 28, 256, {19, 27}, {}),
+  // 19: shortest 11, target 256; ordered chain and constrained routing.
+  const RouteLevel(
+      [4, 5, 6, 7, 9, 12, 13, 14, 17, 18, 19, 22, 24, 26, 27, 28, 29, 0],
+      {7: 16, 29: 16, 17: 32, 26: 64, 4: 128},
+      11,
+      5,
+      256,
+      {9, 12, 24},
+      {19: 5}),
+  // 20: shortest 11, target 512; ordered chain and constrained routing.
+  const RouteLevel(
+      [4, 8, 9, 10, 11, 12, 13, 14, 15, 20, 21, 22, 23, 24, 27, 29],
+      {4: 32, 12: 32, 11: 64, 9: 128, 23: 256},
+      11,
+      null,
+      512,
+      {13, 21, 22},
+      {}),
+  // 21: shortest 12, target 512; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 3, 5, 7, 8, 9, 10, 11, 12, 15, 16, 17, 20, 22, 25, 26, 27, 4],
+      {10: 32, 26: 32, 25: 64, 11: 128, 8: 256},
+      12,
       9,
-      26),
+      512,
+      {5, 17, 27},
+      {16: 1}),
+  // 22: shortest 13, target 512; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 1, 2, 7, 8, 12, 13, 14, 17, 18, 19, 24, 26, 27, 28, 29, 25],
+      {29: 32, 12: 32, 1: 64, 18: 128, 7: 128, 2: 128},
+      13,
+      26,
+      512,
+      {13, 17, 27},
+      {}),
+  // 23: shortest 10, target 512; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 1, 2, 3, 4, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 24, 25],
+      {13: 32, 9: 32, 20: 64, 8: 128, 15: 256},
+      10,
+      null,
+      512,
+      {2, 16, 24},
+      {}),
+  // 24: shortest 12, target 512; ordered chain and constrained routing.
+  const RouteLevel(
+      [4, 9, 11, 13, 14, 16, 17, 18, 19, 21, 23, 26, 27, 28, 29],
+      {11: 32, 4: 32, 19: 64, 16: 128, 13: 256},
+      12,
+      28,
+      512,
+      {14, 23, 27},
+      {9: 5}),
+  // 25: shortest 10, target 512; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 1, 2, 3, 4, 8, 9, 13, 14, 15, 16, 17, 18, 19, 20, 21, 25],
+      {13: 32, 16: 32, 9: 64, 4: 128, 3: 128, 2: 128},
+      10,
+      20,
+      512,
+      {1, 14, 19},
+      {}),
+  // 26: shortest 11, target 1024; ordered chain and constrained routing.
+  const RouteLevel(
+      [3, 4, 5, 6, 7, 8, 11, 12, 13, 16, 18, 21, 22, 23, 24, 0],
+      {6: 64, 18: 64, 24: 128, 3: 256, 13: 512},
+      11,
+      null,
+      1024,
+      {7, 8, 16},
+      {}),
+  // 27: shortest 12, target 1024; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 1, 2, 6, 7, 9, 11, 12, 14, 16, 17, 19, 22, 24, 27, 28, 29, 4],
+      {24: 64, 11: 64, 2: 128, 22: 256, 14: 512},
+      12,
+      9,
+      1024,
+      {6, 7, 19},
+      {}),
+  // 28: shortest 12, target 1024; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 17, 18, 19, 24, 29],
+      {7: 64, 19: 64, 11: 128, 16: 256, 10: 256, 0: 256},
+      12,
+      24,
+      1024,
+      {6, 8, 9, 17},
+      {12: -5}),
+  // 29: shortest 12, target 1024; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 1, 2, 3, 7, 8, 12, 13, 14, 18, 19, 24, 26, 27, 28, 29, 25],
+      {2: 64, 14: 64, 3: 128, 24: 256, 13: 512},
+      12,
+      null,
+      1024,
+      {1, 12, 27, 28},
+      {}),
+  // 30: shortest 11, target 1024; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 1, 5, 7, 8, 9, 10, 11, 12, 15, 16, 17, 20, 22, 25, 26, 27, 4],
+      {7: 64, 5: 64, 0: 128, 11: 256, 8: 512},
+      11,
+      9,
+      1024,
+      {15, 16, 17, 26},
+      {}),
+  // 31: shortest 10, target 1024; ordered chain and constrained routing.
+  const RouteLevel(
+      [3, 4, 6, 8, 9, 10, 11, 12, 13, 14, 15, 17, 19, 20, 22, 23, 24, 25],
+      {24: 64, 23: 64, 17: 128, 4: 256, 9: 256, 19: 256},
+      10,
+      20,
+      1024,
+      {11, 13, 15, 22},
+      {}),
+  // 32: shortest 12, target 2048; ordered chain and constrained routing.
+  const RouteLevel(
+      [4, 9, 13, 14, 16, 17, 18, 19, 21, 23, 25, 26, 27, 28, 29],
+      {25: 128, 14: 128, 9: 256, 13: 512, 23: 1024},
+      12,
+      null,
+      2048,
+      {4, 17, 26, 27},
+      {}),
+  // 33: shortest 10, target 2048; ordered chain and constrained routing.
+  const RouteLevel(
+      [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 15, 16, 17, 22, 26, 27, 25],
+      {11: 128, 27: 128, 9: 256, 15: 512, 1: 1024},
+      10,
+      26,
+      2048,
+      {6, 8, 10, 22},
+      {16: 1}),
+  // 34: shortest 10, target 2048; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 5, 6, 7, 10, 11, 12, 13, 14, 17, 19, 20, 21, 22, 23, 24, 25],
+      {22: 128, 11: 128, 23: 256, 10: 512, 12: 512, 13: 512},
+      10,
+      20,
+      2048,
+      {6, 14, 19, 24},
+      {}),
+  // 35: shortest 10, target 2048; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 5, 6, 7, 8, 9, 12, 13, 14, 17, 18, 19, 22, 26, 27, 28, 29],
+      {27: 128, 8: 128, 5: 256, 7: 512, 28: 1024},
+      10,
+      null,
+      2048,
+      {12, 13, 19, 22},
+      {17: 5}),
+  // 36: shortest 13, target 2048; ordered chain and constrained routing.
+  const RouteLevel(
+      [0, 5, 7, 8, 9, 10, 11, 12, 15, 16, 17, 18, 20, 22, 25, 26, 27, 4],
+      {7: 128, 16: 128, 10: 256, 25: 512, 5: 1024},
+      13,
+      9,
+      2048,
+      {8, 11, 20, 27},
+      {17: -1}),
 ];
 
 class RouteState {
   final Map<int, int> tiles;
   final int moves;
   const RouteState(this.tiles, this.moves);
-  bool won(RouteLevel level) => tiles[level.exit] == 32;
-  bool get gateOpen => tiles.values.contains(32);
+  bool won(RouteLevel level) => tiles[level.exit] == level.target;
+  bool gateOpen(RouteLevel level) => tiles.values.contains(level.target);
   RouteState? move(RouteLevel level, int from, int to) {
     if (moves >= level.budget ||
         won(level) ||
         from == to ||
         !tiles.containsKey(from) ||
-        level.walls.contains(to)) {
+        !level.path.contains(to)) {
       return null;
     }
     if (from ~/ 5 != to ~/ 5 && from % 5 != to % 5) return null;
     final step =
         from ~/ 5 == to ~/ 5 ? (to > from ? 1 : -1) : (to > from ? 5 : -5);
+    if (level.directions.containsKey(from) && level.directions[from] != step) {
+      return null;
+    }
+    if (level.ice.contains(to) && tiles[to] != tiles[from]) return null;
     for (var p = from + step;; p += step) {
-      if (level.walls.contains(p) || (p == level.gate && !gateOpen)) {
+      if (level.walls.contains(p) ||
+          (p == level.gate && !gateOpen(level)) ||
+          (level.directions.containsKey(p) && level.directions[p] != step)) {
         return null;
       }
       if (tiles.containsKey(p) && (p != to || tiles[p] != tiles[from])) {
@@ -138,7 +315,7 @@ class RouteState {
       }
       if (p == to) break;
     }
-    if (to == level.exit && tiles[from] != 32) return null;
+    if (to == level.exit && tiles[from] != level.target) return null;
     final next = Map<int, int>.from(tiles);
     final value = next.remove(from)!;
     next[to] = value + (next[to] ?? 0);
@@ -158,6 +335,8 @@ List<(int, int)>? solveRoute(RouteLevel level, RouteState start) {
   while (queue.isNotEmpty) {
     final (state, path) = queue.removeFirst();
     if (state.won(level)) return path;
+    // At least one move per remaining merge, then a separate exit move.
+    if (state.moves + state.tiles.length > level.budget) continue;
     for (final from in state.tiles.keys) {
       for (final to in level.path) {
         final next = state.move(level, from, to);
@@ -170,11 +349,11 @@ List<(int, int)>? solveRoute(RouteLevel level, RouteState start) {
   return null;
 }
 
-const campaignRevision = 2;
+const campaignRevision = 3;
 RouteState restoreRouteState(
     int index, Map<int, int>? savedTiles, int moves, int savedRevision) {
   final level = routeLevels[index];
-  if (savedTiles == null || (index >= 12 && savedRevision < campaignRevision)) {
+  if (savedTiles == null || (index >= 1 && savedRevision < campaignRevision)) {
     return RouteState(Map.of(level.tiles), 0);
   }
   return RouteState(Map.of(savedTiles), moves);

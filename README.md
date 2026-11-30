@@ -4,8 +4,9 @@ A deterministic route-planning merge puzzle for iPhone, built with Flutter.
 
 - 36 authored, verified-solvable levels with saved progress
 - Move individual tiles along clear rows or columns
-- Merge equal tiles, create 32, unlock the gate and reach the exit
-- Move budgets, unlimited undo, restart and shortest-route hints
+- Merge equal tiles toward per-level targets from 32 to 2048, unlock gates and reach the exit
+- Branching challenges from level 2; ice stopping restrictions and one-way lanes
+- Tight move budgets, unlimited undo, restart and shortest-route hints
 - Responsive navy/teal UI, original route/flag icon and offline play
 
 ## Run and validate

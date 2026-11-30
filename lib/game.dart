@@ -38,7 +38,7 @@ class _GameState extends State<Game> {
         saved is Map ? saved.map((k, v) => MapEntry(k as int, v as int)) : null,
         widget.progress?.get('moves', defaultValue: 0) as int? ?? 0,
         revision);
-    if (saved is Map && index >= 12 && revision < campaignRevision) {
+    if (saved is Map && index >= 1 && revision < campaignRevision) {
       message =
           'This route has been redesigned. Your unlocked levels are preserved.';
       save();
@@ -76,8 +76,8 @@ class _GameState extends State<Game> {
         history.add(board);
         board = next;
         selected = null;
-        message = board.gateOpen
-            ? 'Gate unlocked. Guide 32 to the exit.'
+        message = board.gateOpen(level)
+            ? 'Gate unlocked. Guide ${level.target} to the exit.'
             : 'Merge matching tiles. Every slide costs one move.';
         if (board.won(level)) {
           unlocked =
@@ -266,7 +266,7 @@ class _GameState extends State<Game> {
                                   child: label(
                                       board.won(level)
                                           ? 'Route complete!'
-                                          : 'Merge a 32. Reach the exit.',
+                                          : 'Merge ${level.target}. Reach the exit.',
                                       20))),
                           const SizedBox(height: 5),
                           SizedBox(
@@ -345,9 +345,21 @@ class _GameState extends State<Game> {
                                     : ice),
                             label(title, 18)
                           ]))))));
+  List<Color> _tileColors(int value) {
+    final palettes = [
+      [const Color(0xffd3f2ff), const Color(0xff75b6cd)],
+      [const Color(0xffbbf7df), const Color(0xff64cbb1)],
+      [const Color(0xffffe5aa), const Color(0xffe9b86c)],
+      [const Color(0xffead4ff), const Color(0xffb6a0dd)],
+      [const Color(0xffffcfcc), const Color(0xffe9a1a0)],
+    ];
+    return palettes[
+        ((math.log(value) / math.ln2).round() - 1) % palettes.length];
+  }
+
   Widget cell(int p) {
     final wall = level.walls.contains(p),
-        gate = p == level.gate && !board.gateOpen,
+        gate = p == level.gate && !board.gateOpen(level),
         exit = p == level.exit,
         active = p == selected,
         value = board.tiles[p];
@@ -357,13 +369,18 @@ class _GameState extends State<Game> {
         label: wall
             ? 'Stone wall'
             : gate
-                ? 'Locked gate'
+                ? 'Gate: create ${level.target}'
                 : exit
-                    ? 'Exit 32'
+                    ? 'Exit ${level.target}'
                     : value != null
                         ? 'Tile $value'
-                        : 'Empty cell',
+                        : level.ice.contains(p)
+                            ? 'Ice: slide through, or merge to stop'
+                            : level.directions.containsKey(p)
+                                ? 'One-way route'
+                                : 'Empty cell',
         child: GestureDetector(
+            key: Key('route-cell-$p'),
             onTap: () => tap(p),
             child: AnimatedContainer(
                 duration: const Duration(milliseconds: 180),
@@ -380,10 +397,7 @@ class _GameState extends State<Game> {
                                     const Color(0xff00343e)
                                   ]
                                 : value != null
-                                    ? [
-                                        const Color(0xffd3f2ff),
-                                        const Color(0xff75b6cd)
-                                      ]
+                                    ? _tileColors(value)
                                     : [
                                         const Color(0xff042b3c),
                                         const Color(0xff001b29)
@@ -403,28 +417,48 @@ class _GameState extends State<Game> {
                                 color: Color(0x9942fff0), blurRadius: 10)
                           ]
                         : []),
-                child: wall
-                    ? CustomPaint(painter: _StonePainter(p))
-                    : gate
-                        ? const Icon(Icons.lock,
-                            color: Color(0xffffc456), size: 28)
-                        : Center(
-                            child: exit
-                                ? Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                        label('32', 27, color: aqua),
-                                        label('EXIT', 11, color: aqua)
-                                      ])
-                                : value != null
-                                    ? label('$value', 30,
-                                        color: active
-                                            ? ice
-                                            : const Color(0xff002a39))
-                                    : legal
-                                        ? const Icon(Icons.circle,
-                                            size: 7, color: Color(0xff3a8a94))
-                                        : null))));
+                child: Stack(fit: StackFit.expand, children: [
+                  if (level.ice.contains(p) || level.directions.containsKey(p))
+                    Align(
+                        alignment: Alignment.topRight,
+                        child: Padding(
+                            padding: const EdgeInsets.all(3),
+                            child: Icon(
+                                level.ice.contains(p)
+                                    ? Icons.ac_unit
+                                    : {
+                                        1: Icons.arrow_forward,
+                                        -1: Icons.arrow_back,
+                                        5: Icons.arrow_downward,
+                                        -5: Icons.arrow_upward
+                                      }[level.directions[p]],
+                                size: 15,
+                                color: const Color(0xffffcf75)))),
+                  wall
+                      ? CustomPaint(painter: _StonePainter(p))
+                      : gate
+                          ? const Icon(Icons.lock,
+                              color: Color(0xffffc456), size: 28)
+                          : Center(
+                              child: exit
+                                  ? Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                          label('${level.target}', 27,
+                                              color: aqua),
+                                          label('EXIT', 11, color: aqua)
+                                        ])
+                                  : value != null
+                                      ? label('$value', 30,
+                                          color: active
+                                              ? ice
+                                              : const Color(0xff002a39))
+                                      : legal
+                                          ? const Icon(Icons.circle,
+                                              size: 7, color: Color(0xff3a8a94))
+                                          : null)
+                ]))));
   }
 
   void chooseLevel() {
@@ -473,7 +507,7 @@ class _GameState extends State<Game> {
         builder: (context) => AlertDialog(
                 title: const Text('Find your route'),
                 content: const Text(
-                    'Tap one tile, then a destination in the same row or column. You can slide any distance along a clear path.\n\nEqual tiles merge. No new tiles spawn. Stone walls block the route. Gates open once you create 32. Only a 32 tile can enter the exit.\n\nReach the exit before the move budget runs out. Undo is unlimited. Hints highlight the next step of a shortest remaining solution.'),
+                    'Tap one tile, then a destination in the same row or column. You can slide any distance along a clear path.\n\nEqual tiles merge. No new tiles spawn. Stone walls block the route. Each level has its own target (shown below the board). Gates open when that target exists; only the target tile enters the exit.\n\nSnowflakes mark ice: slide through it, or merge there to stop. Gold arrows are one-way: enter and leave only in the arrow direction.\n\nReach the exit before the move budget runs out. Undo is unlimited. Hints highlight the next step of a shortest remaining solution.'),
                 actions: [
                   TextButton(
                       onPressed: () => Navigator.pop(context),
