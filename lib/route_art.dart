@@ -69,13 +69,31 @@ class TerrainPatternPainter extends CustomPainter {
             ..lineTo(w * .08, h * .4)
             ..close(),
           Paint()..color = Colors.white.withValues(alpha: .22));
-      if (!occupied) {
-        final side = math.min(w, h) * .70;
-        canvas.save();
-        canvas.translate((w - side) / 2, (h - side) / 2);
-        const IceCrystalPainter().paint(canvas, Size.square(side));
-        canvas.restore();
+      final streak = Paint()
+        ..color = Colors.white.withValues(alpha: .6)
+        ..strokeWidth = 1.7
+        ..strokeCap = StrokeCap.round;
+      for (var i = 0; i < 3; i++) {
+        canvas.drawLine(Offset(w * (.15 + i * .19), h * .75),
+            Offset(w * (.39 + i * .19), h * .42), streak);
       }
+      canvas.drawPath(
+          Path()
+            ..moveTo(w * .08, h * .23)
+            ..lineTo(w * .28, h * .29)
+            ..lineTo(w * .35, h * .19)
+            ..lineTo(w * .55, h * .24),
+          Paint()
+            ..color = const Color(0xff418db0).withValues(alpha: .4)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1);
+      canvas.drawLine(
+          Offset(5, h - 5),
+          Offset(w - 6, h - 5),
+          Paint()
+            ..color = const Color(0xff3982a6)
+            ..strokeWidth = 3
+            ..strokeCap = StrokeCap.round);
     } else {
       final outline = Paint()
         ..color =

@@ -334,10 +334,46 @@ class RouteCell extends StatelessWidget {
                     math.sin(iceClock!.value * math.pi * 4) * .6),
                 child: child))
         : child;
+    Widget numberedTile() {
+      final label = FittedBox(
+          child: Text('$value',
+              style: const TextStyle(
+                  color: routeInk,
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -.8)));
+      if (!frost) {
+        return Padding(
+            padding: EdgeInsets.fromLTRB(3,
+                direction != null || hintSource || hintTarget ? 10 : 0, 3, 0),
+            child: label);
+      }
+      return number(Container(
+        key: Key('ice-rider-$p'),
+        margin: const EdgeInsets.fromLTRB(6, 5, 6, 9),
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+            gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: tileColors(value!)),
+            borderRadius: BorderRadius.circular(9),
+            border: Border.all(color: routeInk, width: 2),
+            boxShadow: const [
+              BoxShadow(
+                  color: Color(0xff467e9c), offset: Offset(0, 3), blurRadius: 1)
+            ]),
+        child: Stack(fit: StackFit.expand, children: [
+          Center(child: label),
+          IgnorePointer(child: CustomPaint(painter: const TileFrostPainter()))
+        ]),
+      ));
+    }
+
     final terrain = frost || direction != null;
     final colors = wall
         ? const [Color(0xffa6bed0), Color(0xff8faabb)]
-        : selected || exit
+        : exit
             ? const [Color(0xffc8f09b), Color(0xffa6d977)]
             : frost
                 ? iceTerrainColors
@@ -346,17 +382,19 @@ class RouteCell extends StatelessWidget {
                     : value != null
                         ? tileColors(value)
                         : const [Color(0xfffff7df), Color(0xfff2e3bd)];
-    final border = hintTarget
-        ? const Color(0xffffe6a2)
-        : selected || exit
-            ? routeMint
-            : frost
-                ? const Color(0xffa7ddec)
-                : direction != null
-                    ? const Color(0xffe8c383)
-                    : value != null
-                        ? const Color(0xff344d73)
-                        : const Color(0xffa59c88);
+    final border = selected
+        ? const Color(0xffffae24)
+        : hintTarget
+            ? const Color(0xffffe6a2)
+            : selected || exit
+                ? routeMint
+                : frost
+                    ? const Color(0xffa7ddec)
+                    : direction != null
+                        ? const Color(0xffe8c383)
+                        : value != null
+                            ? const Color(0xff344d73)
+                            : const Color(0xffa59c88);
     final description = wall
         ? 'Stone wall'
         : exit
@@ -371,6 +409,7 @@ class RouteCell extends StatelessWidget {
                   }[direction]}' : ''}';
     return Semantics(
         button: !wall,
+        selected: selected,
         label:
             '${hintSource ? 'Hint start 1, ' : hintTarget ? 'Hint destination 2, ' : ''}$description',
         child: GestureDetector(
@@ -385,10 +424,17 @@ class RouteCell extends StatelessWidget {
                         colors: colors),
                     border: Border.all(
                         color: border,
-                        width: selected || exit || hintTarget ? 3 : 2),
+                        width: selected
+                            ? 4
+                            : exit || hintTarget
+                                ? 3
+                                : 2),
                     boxShadow: selected || hintTarget
                         ? const [
-                            BoxShadow(color: Color(0x337fe4c4), blurRadius: 10)
+                            BoxShadow(
+                                color: Color(0xaaed9b20),
+                                blurRadius: 8,
+                                spreadRadius: 1)
                           ]
                         : []),
                 child: ClipRRect(
@@ -429,41 +475,39 @@ class RouteCell extends StatelessWidget {
                                                     letterSpacing: 1.5)),
                                           ]))
                                     : value != null
-                                        ? number(Padding(
-                                            padding: EdgeInsets.fromLTRB(
-                                                3,
-                                                terrain || hintSource || hintTarget
-                                                    ? 10
-                                                    : 0,
-                                                3,
-                                                0),
-                                            child: FittedBox(
-                                                child: Text('$value',
-                                                    style: TextStyle(
-                                                        color: selected
-                                                            ? routeInk
-                                                            : const Color(
-                                                                0xff263957),
-                                                        fontSize: 30,
-                                                        fontWeight:
-                                                            FontWeight.w800,
-                                                        letterSpacing: -.8)))))
+                                        ? numberedTile()
                                         : gate
                                             ? TweenAnimationBuilder<double>(
                                                 key: ValueKey('open-$p'),
                                                 tween: Tween(begin: .5, end: 1),
                                                 duration: Duration(
-                                                    milliseconds: MediaQuery.disableAnimationsOf(context)
-                                                        ? 0
-                                                        : 600),
+                                                    milliseconds:
+                                                        MediaQuery.disableAnimationsOf(
+                                                                context)
+                                                            ? 0
+                                                            : 600),
                                                 curve: Curves.elasticOut,
-                                                builder: (context, v, child) => Transform.scale(
-                                                    scale: v, child: child),
-                                                child: const Icon(Icons.lock_open_rounded,
-                                                    size: 18, color: routeMint))
+                                                builder: (context, v, child) =>
+                                                    Transform.scale(
+                                                        scale: v, child: child),
+                                                child: const Icon(
+                                                    Icons.lock_open_rounded,
+                                                    size: 18,
+                                                    color: routeMint))
                                             : legal
-                                                ? Container(width: 5, height: 5, decoration: const BoxDecoration(color: routeMint, shape: BoxShape.circle))
+                                                ? Container(
+                                                    width: 5,
+                                                    height: 5,
+                                                    decoration: const BoxDecoration(
+                                                        color: routeMint,
+                                                        shape: BoxShape.circle))
                                                 : null),
+                      if (selected && !hintSource)
+                        const Positioned(
+                            top: 1,
+                            left: 1,
+                            child: Icon(Icons.check_circle_rounded,
+                                color: Color(0xff8b4a00), size: 17)),
                       if (hintSource || hintTarget)
                         Align(
                             alignment: Alignment.topLeft,
@@ -513,6 +557,26 @@ class RockPainter extends CustomPainter {
           ..color = const Color(0xffd8e6ee)
           ..strokeWidth = 3
           ..strokeCap = StrokeCap.round);
+    final random = math.Random(seed + 17);
+    for (var n = 0; n < 8; n++) {
+      final at = Offset(s.width * (.15 + random.nextDouble() * .7),
+          s.height * (.22 + random.nextDouble() * .6));
+      c.drawOval(
+          Rect.fromCenter(
+              center: at, width: 2 + random.nextDouble() * 3, height: 1.5),
+          Paint()..color = const Color(0xff7896ab));
+    }
+    c.drawPath(
+        Path()
+          ..moveTo(s.width * .65, 6)
+          ..lineTo(s.width * .53, s.height * .28)
+          ..lineTo(s.width * .62, s.height * .4)
+          ..lineTo(s.width * .48, s.height * .54),
+        Paint()
+          ..color = const Color(0xff637f97)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5
+          ..strokeJoin = StrokeJoin.round);
     c.drawCircle(Offset(s.width * .7, s.height * .7), 2,
         Paint()..color = const Color(0xff7696ad));
   }
@@ -556,4 +620,27 @@ class RouteConnector extends CustomPainter {
   @override
   bool shouldRepaint(RouteConnector old) =>
       old.from != from || old.to != to || old.gap != gap;
+}
+
+class TileFrostPainter extends CustomPainter {
+  const TileFrostPainter();
+  @override
+  void paint(Canvas c, Size s) {
+    final p = Paint()
+      ..color = const Color(0xcce7fbff)
+      ..strokeWidth = 2
+      ..strokeCap = StrokeCap.round;
+    c.drawLine(const Offset(3, 3), Offset(s.width * .44, 3), p);
+    c.drawLine(const Offset(3, 3), Offset(3, s.height * .25), p);
+    c.drawLine(Offset(s.width - 3, s.height - 3),
+        Offset(s.width * .72, s.height - 3), p);
+    for (var i = 0; i < 3; i++) {
+      final x = 4 + i * 4.0;
+      c.drawLine(Offset(x, s.height - 2), Offset(x + 2, s.height - 5 - i),
+          p..strokeWidth = 1);
+    }
+  }
+
+  @override
+  bool shouldRepaint(TileFrostPainter old) => false;
 }

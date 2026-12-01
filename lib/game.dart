@@ -10,7 +10,6 @@ import 'route_widgets.dart';
 import 'route_ads.dart';
 import 'route_rewards.dart';
 import 'route_motion.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 const aqua = Color(0xff63f9ed);
 const ice = Color(0xffc9eff9);
@@ -372,13 +371,6 @@ class _GameState extends State<Game> {
                                         Wrap(
                                             alignment: WrapAlignment.center,
                                             children: [
-                                              TextButton(
-                                                  onPressed: () => launchUrl(
-                                                      Uri.parse(
-                                                          'https://classic-2048-game.pages.dev/privacy/'),
-                                                      mode: LaunchMode
-                                                          .externalApplication),
-                                                  child: const Text('Privacy')),
                                               if (RouteAds
                                                   .instance.privacyRequired)
                                                 TextButton(

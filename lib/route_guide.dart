@@ -1,3 +1,4 @@
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'routes_model.dart';
 import 'route_motion.dart';
@@ -129,7 +130,13 @@ class _RouteGuideState extends State<RouteGuide> {
   @override
   Widget build(BuildContext context) => PopScope(
       canPop: !widget.firstLaunch,
-      child: Dialog.fullscreen(
+      child: Dialog(
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 12, vertical: 20),
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: const BorderSide(color: routeInk, width: 3)),
           backgroundColor: const Color(0xffe3f6ff),
           child: RouteBackground(
               child: SafeArea(
@@ -142,7 +149,11 @@ class _RouteGuideState extends State<RouteGuide> {
                                     const EdgeInsets.fromLTRB(18, 10, 10, 8),
                                 child: Row(children: [
                                   const Expanded(
-                                      child: RouteBrand(compact: true)),
+                                      child: Text('How to play',
+                                          style: TextStyle(
+                                              fontSize: 25,
+                                              fontWeight: FontWeight.w800,
+                                              color: routeInk))),
                                   TextButton(
                                       onPressed: finish,
                                       child: Text(widget.firstLaunch
@@ -425,5 +436,11 @@ class _RouteGuideState extends State<RouteGuide> {
                                                   : 'Back to game')
                                               : 'Next lesson'))),
                                 ])),
+                            TextButton(
+                                onPressed: () => launchUrl(
+                                    Uri.parse(
+                                        'https://classic-2048-game.pages.dev/privacy/'),
+                                    mode: LaunchMode.externalApplication),
+                                child: const Text('Privacy')),
                           ])))))));
 }

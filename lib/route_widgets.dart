@@ -405,118 +405,135 @@ class RoutePicker extends StatelessWidget {
                     color: routeMint))),
         const SizedBox(height: 12),
         Expanded(
-            child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                itemCount: 6,
-                itemBuilder: (context, chapter) => Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Padding(
-                              padding: const EdgeInsets.fromLTRB(4, 15, 4, 10),
-                              child: Text(
-                                  '${(chapter + 1).toString().padLeft(2, '0')}  ${chapterNames[chapter]}',
-                                  style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      letterSpacing: 1.4,
-                                      color: chapterColors[chapter]))),
-                          GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              itemCount: 6,
-                              gridDelegate:
-                                  const SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 3,
-                                      crossAxisSpacing: 8,
-                                      mainAxisSpacing: 8,
-                                      childAspectRatio: .83),
-                              itemBuilder: (context, offset) {
-                                final n = chapter * 6 + offset,
-                                    locked = n > unlocked,
-                                    l = routeLevels[n];
-                                return Semantics(
-                                    button: !locked,
-                                    label:
-                                        'Level ${n + 1}${locked ? ', locked' : ''}',
-                                    child: Opacity(
-                                        opacity: locked ? 0.42 : 1,
-                                        child: InkWell(
-                                            onTap:
-                                                locked ? null : () => onPick(n),
-                                            borderRadius:
-                                                BorderRadius.circular(14),
-                                            child: Container(
-                                                padding:
-                                                    const EdgeInsets.all(9),
-                                                decoration: routeCard(
-                                                    accent: n == current
-                                                        ? routeMint
-                                                        : null),
-                                                child: Column(
-                                                    crossAxisAlignment:
-                                                        CrossAxisAlignment
-                                                            .start,
-                                                    children: [
-                                                      Row(children: [
-                                                        Text(
-                                                            '${n + 1}'.padLeft(
-                                                                2, '0'),
-                                                            style: TextStyle(
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w800,
-                                                                fontSize: 17,
-                                                                color: n ==
-                                                                        current
-                                                                    ? routeMint
-                                                                    : routeInk)),
-                                                        const Spacer(),
-                                                        Icon(
-                                                            locked
-                                                                ? Icons
-                                                                    .lock_outline_rounded
-                                                                : n < unlocked
+            child: ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) => const LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Colors.white, Colors.white, Colors.transparent],
+                    stops: [0, .91, 1]).createShader(bounds),
+                child: ListView.builder(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 48),
+                    itemCount: 6,
+                    itemBuilder: (context, chapter) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(4, 15, 4, 10),
+                                  child: Text(
+                                      '${(chapter + 1).toString().padLeft(2, '0')}  ${chapterNames[chapter]}',
+                                      style: TextStyle(
+                                          fontSize: 10,
+                                          fontWeight: FontWeight.w800,
+                                          letterSpacing: 1.4,
+                                          color: chapterColors[chapter]))),
+                              GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  itemCount: 6,
+                                  gridDelegate:
+                                      const SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: 3,
+                                          crossAxisSpacing: 8,
+                                          mainAxisSpacing: 8,
+                                          childAspectRatio: .83),
+                                  itemBuilder: (context, offset) {
+                                    final n = chapter * 6 + offset,
+                                        locked = n > unlocked,
+                                        l = routeLevels[n];
+                                    return Semantics(
+                                        button: !locked,
+                                        label:
+                                            'Level ${n + 1}${locked ? ', locked' : ''}',
+                                        child: Opacity(
+                                            opacity: locked ? 0.42 : 1,
+                                            child: InkWell(
+                                                onTap: locked
+                                                    ? null
+                                                    : () => onPick(n),
+                                                borderRadius:
+                                                    BorderRadius.circular(14),
+                                                child: Container(
+                                                    padding:
+                                                        const EdgeInsets.all(9),
+                                                    decoration: routeCard(
+                                                        accent: n == current
+                                                            ? routeMint
+                                                            : null),
+                                                    child: Column(
+                                                        crossAxisAlignment:
+                                                            CrossAxisAlignment
+                                                                .start,
+                                                        children: [
+                                                          Row(children: [
+                                                            Text(
+                                                                '${n + 1}'
+                                                                    .padLeft(
+                                                                        2, '0'),
+                                                                style: TextStyle(
+                                                                    fontWeight:
+                                                                        FontWeight
+                                                                            .w800,
+                                                                    fontSize:
+                                                                        17,
+                                                                    color: n ==
+                                                                            current
+                                                                        ? routeMint
+                                                                        : routeInk)),
+                                                            const Spacer(),
+                                                            Icon(
+                                                                locked
                                                                     ? Icons
-                                                                        .check_circle_outline_rounded
-                                                                    : Icons
-                                                                        .radio_button_unchecked_rounded,
-                                                            size: 15,
-                                                            color: n < unlocked
-                                                                ? routeMint
-                                                                : routeMuted)
-                                                      ]),
-                                                      const SizedBox(height: 6),
-                                                      Expanded(
-                                                          child: Center(
-                                                              child: AspectRatio(
-                                                                  aspectRatio:
-                                                                      5 / 6,
-                                                                  child: CustomPaint(
-                                                                      painter:
-                                                                          RoutePreview(
-                                                                              l))))),
-                                                      const SizedBox(height: 6),
-                                                      Text('LEVEL ${n + 1}',
-                                                          maxLines: 1,
-                                                          overflow: TextOverflow
-                                                              .ellipsis,
-                                                          style: const TextStyle(
-                                                              fontSize: 9,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w700,
-                                                              color: routeInk)),
-                                                      Text('GOAL ${l.target}',
-                                                          style: const TextStyle(
-                                                              fontSize: 8,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .w600,
-                                                              color:
-                                                                  routeMuted)),
-                                                    ])))));
-                              }),
-                        ]))),
+                                                                        .lock_outline_rounded
+                                                                    : n <
+                                                                            unlocked
+                                                                        ? Icons
+                                                                            .check_circle_outline_rounded
+                                                                        : Icons
+                                                                            .radio_button_unchecked_rounded,
+                                                                size: 15,
+                                                                color: n <
+                                                                        unlocked
+                                                                    ? routeMint
+                                                                    : routeMuted)
+                                                          ]),
+                                                          const SizedBox(
+                                                              height: 6),
+                                                          Expanded(
+                                                              child: Center(
+                                                                  child: AspectRatio(
+                                                                      aspectRatio:
+                                                                          5 / 6,
+                                                                      child: CustomPaint(
+                                                                          painter:
+                                                                              RoutePreview(l))))),
+                                                          const SizedBox(
+                                                              height: 6),
+                                                          Text('LEVEL ${n + 1}',
+                                                              maxLines: 1,
+                                                              overflow:
+                                                                  TextOverflow
+                                                                      .ellipsis,
+                                                              style: const TextStyle(
+                                                                  fontSize: 9,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w700,
+                                                                  color:
+                                                                      routeInk)),
+                                                          Text(
+                                                              'GOAL ${l.target}',
+                                                              style: const TextStyle(
+                                                                  fontSize: 8,
+                                                                  fontWeight:
+                                                                      FontWeight
+                                                                          .w600,
+                                                                  color:
+                                                                      routeMuted)),
+                                                        ])))));
+                                  }),
+                            ])))),
       ]));
 }
 
