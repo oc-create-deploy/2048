@@ -4,17 +4,19 @@
   "appInfo": {
     "locale": "en-US",
     "name": "Merge Routes",
-    "subtitle": "Merge puzzles. Endless routes.",
+    "subtitle": "Merge blocks. Find the route.",
     "privacyPolicyUrl": "https://merge-routes.pages.dev/privacy/",
     "privacyChoicesUrl": null,
     "privacyPolicyText": null
   },
   "version": "1.1.0",
-  "description": "Every move is a route. Every merge changes the plan.\n\nMerge Routes is a number puzzle about planning paths, not swiping an entire board. Tap one block, then choose a clear destination in its row or column. Matching values merge. Build the level’s goal and guide it through the gate to EXIT before your moves run out.\n\nCHOOSE YOUR CHALLENGE\n• Campaign: 36 handcrafted puzzles with a sharp early difficulty rise.\n• Endless: reproducible generated puzzles with varied layouts and values. Each puzzle is validated with a winning route before play.\n• Separate saved progress for Campaign and Endless. Restart keeps your current Endless puzzle.\n\nREAD THE BOARD\nNavigate branching paths, stone walls, locked gates, slippery ice and one-way arrows. Blocks slide and merge, gates unlock, and frozen surfaces change how you plan a route. There are no random tile spawns during a puzzle.\n\nLEARN BY PLAYING\nTry interactive lessons in Help. Clear selection highlights, animated moves and automatic local saves help you keep your place. Reduced Motion is supported.\n\nADVERTISING\nThe app includes banner ads. Hint and Undo each require choosing and completing a rewarded ad; skipped or unavailable ads do not grant the action. Restart and normal puzzle play are free and work offline. Ads and rewarded tools require an internet connection and ad availability. No account or in-app purchase is required.\n\nFind the merge. Plan the route. Reach the exit.",
-  "keywords": "merge,puzzle,logic,route,tiles,number,maze,brain,offline,endless,path,strategy",
-  "promotionalText": "36 crafted puzzles plus Endless routes. Merge, unlock gates and navigate ice and arrows. Plan every move.",
+  "description": "Plan your moves. Merge matching blocks and guide the goal tile to the exit.\n\nExplore branching routes with stone walls, locked gates, slippery ice and one-way arrows.\n\n• Campaign puzzles and Endless mode\n• Interactive lessons\n• Saved progress\n\nIncludes banner ads. Hint and Undo require completing a rewarded ad, subject to an internet connection and ad availability.",
+  "keywords": "merge,puzzle,logic,number,tiles,path,maze,strategy,endless,offline,ice",
+  "promotionalText": "Find your path through Campaign puzzles and Endless mode.",
   "marketingUrl": "https://merge-routes.pages.dev/",
   "supportUrl": "https://merge-routes.pages.dev/support/",
   "copyright": "2026 Merge Routes",
-  "advertising": true
+  "advertising": true,
+  "testFlightDescription": "Plan your moves. Merge matching blocks and guide the goal tile to the exit.\n\nExplore branching routes with stone walls, locked gates, slippery ice and one-way arrows.\n\n• Campaign puzzles and Endless mode\n• Interactive lessons\n• Saved progress\n\nIncludes banner ads. Hint and Undo require completing a rewarded ad, subject to an internet connection and ad availability.",
+  "testFlightBuild18Notes": "Updated main-menu logo and title. Simplified level selection."
 }

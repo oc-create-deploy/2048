@@ -309,3 +309,9 @@ Centered custom identity and cleaner menu, dedicated https://merge-routes.pages.
 - Converted only RGBA→RGB after alpha255 verification. Uploaded5 new screenshots to existing APP_IPHONE_67 set3d52ce43-2756-42fe-9be0-3299645b02f8. All5 COMPLETE before deleting3 explicit Classic assets. Final order01→05, count5, serverMD5 matches distribution files. Receipt and images in store-assets/merge-routes/1.1.0.
 - Final draft1.1.0 PREPARE_FOR_SUBMISSION with selectedbuild18 read back. No public review submitted. App Privacy questionnaire handed to user; official Ads13.11–13.13/UMP3.1 manifests audited, but runtime DeviceID tracking interpretation unresolved. Do not equate SDK declarations with a completed runtime audit.
 - Privacy wording clarified (no blanket tracking-identifier assurance), deployed newdomain d70d40e7; live text verified. No extra app binary needed.
+
+
+## Concise product metadata review — 2026-12-01
+- Reviewed current App Store and TestFlight English text, including manual remote edits. Replaced the store description with367-character player-facing copy; subtitle “Merge blocks. Find the route.”, short Campaign/Endless promotion and focused keywords. Kept a brief factual banner/rewarded-ad disclosure.
+- Removed generation/validation details, save internals, comparisons, repeated promises and lengthy mechanic explanations. TestFlight description matches store copy; build18 notes now only logo/title and level-selection changes. Reviewer notes retain only sign-in, navigation and ad/reward requirements. Required contacts, policy/support URLs, categories and privacy declarations left unchanged.
+- Six resources PATCHed and GET-verified. First subtitle PATCH returned Apple500; reconciled state and successful retry. Five screenshots still COMPLETE, build18 still selected, draft PREPARE_FOR_SUBMISSION. No binary rebuild or review submission. Public canonical copy in store-assets/merge-routes/listing.json.
