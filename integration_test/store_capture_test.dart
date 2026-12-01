@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -27,8 +28,19 @@ void main() {
       await pause();
       expect(t.takeException(), isNull);
       // The host captures the simulator display during this stable interval.
-      debugPrint('STORE_SCREENSHOT_READY:$name');
-      await t.runAsync(() => Future<void>.delayed(const Duration(seconds: 5)));
+      final acknowledgement = File('${Directory.systemTemp.path}/store-$name.ack');
+      if (acknowledgement.existsSync()) acknowledgement.deleteSync();
+      debugPrint('STORE_SCREENSHOT_READY:$name:${acknowledgement.path}');
+      await t.runAsync(() async {
+        final deadline = DateTime.now().add(const Duration(seconds: 60));
+        while (!acknowledgement.existsSync()) {
+          if (DateTime.now().isAfter(deadline)) {
+            throw StateError('Host did not capture $name');
+          }
+          await Future<void>.delayed(const Duration(milliseconds: 100));
+        }
+        acknowledgement.deleteSync();
+      });
     }
 
     Future<void> play(List<(int, int)> witness) async {
