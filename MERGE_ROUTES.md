@@ -309,3 +309,9 @@ Build 13 runner recovery: ARM run 46473707661 remained queued without a runner, 
 - Apple build/upload `4f3c217b-bda0-4d88-a9b5-d9fb43193bed` COMPLETE/VALID; existing internal group inn membership verified, internal state IN_BETA_TESTING; English beta notes updated. First association attempt immediately after VALID returned422; after45s, membership and beta state verified successfully. Do not create a replacement group/build for this transient import timing issue. Only advisory90725 concerns April2027 SDK requirements; current iOS26.5 upload accepted.
 - Matching cartoon main-menu logo and launcher icon shipped; no gameplay, save or advertising behavior changes. Actual tester device installation unobserved. No public/external submission or tester invitations.
 - Temporary preview/check/build outputs, ASC helper/receipt and temporary renderer tooling removed after inspection; distribution source/assets retained, unrelated REVIEW_ANALYSIS.md untouched.
+
+
+## Build 15 — menu and policy cleanup
+- Removed Licenses menu button (bundled font licenses/registry retained); moved Privacy and required Ad privacy choices below level selection.
+- Removed old 2048 Classic Puzzle alias, Contact and Other data sections from Merge Routes privacy. Removed inappropriate ETF Radar email contacts from shared game pages and their generator; do not reuse ETF Radar addresses outside ETF Radar or invent replacements. Existing URLs preserved. Numeric goal2048 is gameplay, not the removed old name.
+- Analyzer clean; focused menu/Help smoke passed. First smoke/upload attempt hit full disk, not app failure; disposable npm cache and incomplete installer cleaned before retry. Final site/deployment receipt follows.

@@ -6,7 +6,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / "store-site"
 GAMES = json.loads((SITE / "games.json").read_text())
-CONTACT = "support@etfradarapp.com"
 EFFECTIVE = "September 17, 2026"
 
 
@@ -54,9 +53,8 @@ for game in GAMES:
         f"Support — {name}",
         f"""<h1>{html.escape(name)} Support</h1>
     <div class="card">
-      <p>If you need help, found a problem, or want to share feedback, email
-      <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
-      <p>Please include your device model, iOS version, and a short description of what happened.</p>
+      <p>Check for app updates and restart the app if a problem persists.</p>
+      <p>Your progress is stored on your device.</p>
     </div>
     <nav><a href="/games/{slug}/">Home</a><a href="/games/{slug}/privacy/">Privacy Policy</a></nav>"""), encoding="utf-8")
 
@@ -71,8 +69,6 @@ for game in GAMES:
     <p>The iOS app has no accounts, advertising, cross-app tracking, or third-party analytics configured.</p>
     <h2>Children</h2>
     <p>The app does not knowingly collect information from anyone, including children.</p>
-    <h2>Contact</h2>
-    <p>For privacy questions, email <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
     <nav><a href="/games/{slug}/">Home</a><a href="/games/{slug}/support/">Support</a></nav>"""), encoding="utf-8")
 
     cards.append(f'<div class="card"><h2><a href="/games/{slug}/">{html.escape(name)}</a></h2><p>{html.escape(tagline)}</p></div>')

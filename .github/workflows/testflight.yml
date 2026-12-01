@@ -6,7 +6,7 @@ on:
       build_number:
         description: App Store build number (must increase for every upload)
         required: true
-        default: '14'
+        default: '15'
       runner:
         description: Standard macOS runner pool
         type: choice

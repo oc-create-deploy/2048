@@ -357,6 +357,18 @@ class _GameState extends State<Game> {
                                                         .play_arrow_rounded),
                                                     label: Text(
                                                         'Continue · Level ${index + 1}')))),
+                                        Expanded(
+                                            child: RoutePicker(
+                                                current: index,
+                                                unlocked: unlocked,
+                                                showClose: false,
+                                                onPick: (n) {
+                                                  if (n == index) {
+                                                    resume();
+                                                  } else {
+                                                    load(n);
+                                                  }
+                                                })),
                                         Wrap(
                                             alignment: WrapAlignment.center,
                                             children: [
@@ -373,27 +385,8 @@ class _GameState extends State<Game> {
                                                     onPressed: RouteAds.instance
                                                         .privacyChoices,
                                                     child: const Text(
-                                                        'Ad privacy')),
-                                              TextButton(
-                                                  onPressed: () =>
-                                                      showLicensePage(
-                                                          context: context,
-                                                          applicationName:
-                                                              'Merge Routes'),
-                                                  child: const Text('Licenses'))
+                                                        'Ad privacy'))
                                             ]),
-                                        Expanded(
-                                            child: RoutePicker(
-                                                current: index,
-                                                unlocked: unlocked,
-                                                showClose: false,
-                                                onPick: (n) {
-                                                  if (n == index) {
-                                                    resume();
-                                                  } else {
-                                                    load(n);
-                                                  }
-                                                })),
                                       ])
                                     : Column(children: [
                                         Padding(
