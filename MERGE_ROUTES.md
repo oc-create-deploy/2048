@@ -315,3 +315,9 @@ Build 13 runner recovery: ARM run 46473707661 remained queued without a runner, 
 - Removed Licenses menu button (bundled font licenses/registry retained); moved Privacy and required Ad privacy choices below level selection.
 - Removed old 2048 Classic Puzzle alias, Contact and Other data sections from Merge Routes privacy. Removed inappropriate ETF Radar email contacts from shared game pages and their generator; do not reuse ETF Radar addresses outside ETF Radar or invent replacements. Existing URLs preserved. Numeric goal2048 is gameplay, not the removed old name.
 - Analyzer clean; focused menu/Help smoke passed. First smoke/upload attempt hit full disk, not app failure; disposable npm cache and incomplete installer cleaned before retry. Final site/deployment receipt follows.
+
+
+## Verified TestFlight 1.1.0 (15) — 2026-12-01
+- Source5f28610; successful workflow https://github.com/oc-create-deploy/2048/actions/runs/46601411374. Apple build351f778b-c619-4e18-8055-e62d13c29543 COMPLETE/VALID/IN_BETA_TESTING; existing internal groupinn membership verified; English notes updated. No public/external submission or invitations. Advisory90725 concerns futureApril2027 SDK requirements, current build accepted.
+- Licenses menu button removed, bundled attributions retained; Privacy and required Ad privacy choices now below level selection. Website deployment39a12184 live: Contact/Other data/old-name alias removed from Merge Routes privacy. ETF Radar email removed across shared game pages and generator, no replacement address invented. HTTP200/HTML/nosniff and changed content verified.
+- Local analyzer and focusedmenu/Help smoke passed; initial smoke/upload attempt failed due to full disk, recovered after cleaning disposable npm cache and incomplete installer. No app source error. Local temporary smoke log/build outputs and ASC helper/receipt removed after inspection. REVIEW_ANALYSIS.md preserved.
