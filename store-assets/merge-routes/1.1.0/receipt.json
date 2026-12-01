@@ -1,0 +1,68 @@
+{
+  "set": "3d52ce43-2756-42fe-9be0-3299645b02f8",
+  "displayType": "APP_IPHONE_67",
+  "final": [
+    {
+      "id": "75000019-5f7d-8cc1-803f-b1f3c8fc6524",
+      "fileName": "01-main-menu.png",
+      "state": "COMPLETE",
+      "image": {
+        "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/_WH60kdcWsN0NW4PNFVemQ/{w}x{h}bb.{f}",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "id": "5fc00019-5f7d-8cc1-8001-b2e4a0479ba8",
+      "fileName": "02-campaign-branches.png",
+      "state": "COMPLETE",
+      "image": {
+        "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/ltpopIQ1E4_eHMVrNY_j3Q/{w}x{h}bb.{f}",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "id": "6e400019-5f7d-8cc1-8012-14249ca4907d",
+      "fileName": "03-ice-and-arrows.png",
+      "state": "COMPLETE",
+      "image": {
+        "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/rbi3dcPSmra6nBvoP-V-Fg/{w}x{h}bb.{f}",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "id": "c5800019-5f7d-8cc1-802e-7bc4cb936d76",
+      "fileName": "04-endless.png",
+      "state": "COMPLETE",
+      "image": {
+        "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/WxiAK_suCxGFM24BDJqbew/{w}x{h}bb.{f}",
+        "width": 1320,
+        "height": 2868
+      }
+    },
+    {
+      "id": "76000019-5f7d-8cc1-8018-b13cde1d894d",
+      "fileName": "05-playable-help.png",
+      "state": "COMPLETE",
+      "image": {
+        "templateUrl": "https://is1-ssl.mzstatic.com/image/thumb/4oYIgmNrdLsZF3XLZ3fFBA/{w}x{h}bb.{f}",
+        "width": 1320,
+        "height": 2868
+      }
+    }
+  ],
+  "removedOldIds": [
+    "28e4658e-6ea7-44e8-89fa-def67865707d",
+    "3677c64b-f0b6-4152-83c1-60b2a69c6e18",
+    "b4ffd6bb-1005-470c-8292-77966ef3afcb"
+  ],
+  "captureRun": "https://github.com/oc-create-deploy/2048/actions/runs/46656105120",
+  "dimensions": [
+    1320,
+    2868
+  ],
+  "selectedBuild": "18",
+  "appStoreState": "PREPARE_FOR_SUBMISSION"
+}
