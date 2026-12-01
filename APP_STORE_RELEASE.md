@@ -294,3 +294,11 @@ Seeded validated Endless mode with separate saves, reproducible current definiti
 
 ## Build18 / listing refresh candidate
 Centered custom identity and cleaner menu, dedicated https://merge-routes.pages.dev links, updated1.1.0 rejected draft metadata. Existing Classic screenshots awaiting fresh native replacements; App Privacy web labels pending signed-in session. Review submission/release remains unchanged. Capture and final signed/Apple/group receipts follow.
+
+
+## Verified TestFlight18 / listing refresh — 2026-12-01
+- App source79017057c3e73024575358dbb3c059446d0e7f8e; signed workflow https://github.com/oc-create-deploy/2048/actions/runs/46637925454 succeeded. Apple upload COMPLETE, buildd0c56fb7-d24a-423b-8bef-b3e7882e731c VALID; existing internal groupinn membership and IN_BETA_TESTING verified. Build18 selected into existing1.1.0 draftb0eac00a-5931-4226-b69a-50cbb0913d18; no public review submission. Advisory90725 is the future April2027 SDK requirement, not a rejection.
+- Centered custom merge emblem and original route-built MERGE ROUTES lettering; menu route heading/count/progress removed. Dedicated merge-routes.pages.dev root/privacy/support/app-ads verified; legacy privacy redirects.
+- App information, subtitle, English description/keywords/promo, support/marketing/privacy URLs, copyright, beta description/review notes and advertising age declaration updated and read back. Public canonical copy in store-assets/merge-routes/listing.json; private reviewer contacts retained, never copied into repository.
+- Initial native capture46637930864 passed navigation but failed visual acceptance: first frame was captured after navigation, and native Google test banners appeared. None uploaded. Capture01306c2 now waits for host acknowledgement before navigating and exercises the actual shipped ad-unavailable state using temporary runner DNS blocking (restored afterward); no production UI or ad behavior changed. Replacement run46656105120 pending inspection. Old3 Classic screenshots remain until verified new assets are COMPLETE.
+- App Privacy data labels remain unverified/blocked at Apple login. Public API does not expose the questionnaire; signed-in browser requested. Do not represent advertising age flag or policy-page edits as a privacy-label update.
