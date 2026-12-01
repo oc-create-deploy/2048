@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'campaign.dart';
 import 'routes_model.dart';
 import 'route_board.dart';
+import 'route_identity.dart';
 
 BoxDecoration routeCard({Color? accent}) =>
     BoxDecoration(
@@ -144,45 +145,7 @@ class RouteBrand extends StatelessWidget {
   final bool compact;
   const RouteBrand({super.key, this.compact = false});
   @override
-  Widget build(BuildContext context) =>
-      Row(mainAxisSize: MainAxisSize.min, children: [
-        Semantics(
-            image: true,
-            label: 'Merge Routes logo',
-            child: Container(
-                width: compact ? 42 : 54,
-                height: compact ? 42 : 54,
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: routeInk, width: 2),
-                    boxShadow: const [
-                      BoxShadow(color: Color(0xff6aa591), offset: Offset(0, 3))
-                    ]),
-                clipBehavior: Clip.antiAlias,
-                child: Image.asset('assets/route_mark.png',
-                    excludeFromSemantics: true))),
-        const SizedBox(width: 10),
-        Flexible(
-            child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('Merge Routes',
-                          style: TextStyle(
-                              fontSize: compact ? 21 : 25,
-                              fontWeight: FontWeight.w800,
-                              color: routeInk,
-                              letterSpacing: -.6)),
-                      const Text('PICK A PATH. MAKE A MERGE.',
-                          style: TextStyle(
-                              fontSize: 8,
-                              fontWeight: FontWeight.w600,
-                              color: routeMuted,
-                              letterSpacing: .7)),
-                    ]))),
-      ]);
+  Widget build(BuildContext context) => const MergeRoutesIdentity();
 }
 
 class RouteStat extends StatelessWidget {
@@ -374,37 +337,13 @@ class RoutePicker extends StatelessWidget {
   Widget build(BuildContext context) => SafeArea(
           child:
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 12, 12),
-            child: Row(children: [
-              Expanded(
-                  child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                    const Text('Your routes',
-                        style: TextStyle(
-                            fontSize: 26,
-                            fontWeight: FontWeight.w800,
-                            color: routeInk)),
-                    const SizedBox(height: 3),
-                    Text('${unlocked + 1} of ${routeLevels.length} unlocked',
-                        style: const TextStyle(fontSize: 12, color: routeMuted))
-                  ])),
-              if (showClose)
-                IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.close_rounded, color: routeMuted))
-            ])),
-        Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: ClipRRect(
-                borderRadius: BorderRadius.circular(4),
-                child: LinearProgressIndicator(
-                    value: (unlocked + 1) / routeLevels.length,
-                    minHeight: 4,
-                    backgroundColor: const Color(0xff3d5479),
-                    color: routeMint))),
-        const SizedBox(height: 12),
+        if (showClose)
+          Align(
+              alignment: Alignment.centerRight,
+              child: IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close_rounded),
+                  tooltip: 'Close levels')),
         Expanded(
             child: ShaderMask(
                 blendMode: BlendMode.dstIn,

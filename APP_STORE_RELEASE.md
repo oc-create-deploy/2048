@@ -290,3 +290,7 @@ Seeded validated Endless mode with separate saves, reproducible current definiti
 - Endless menu entry with independent saved seed/current definition/board, known validated witnesses, background next-two prefetch and bounded fallback. 288 distinct generated fixtures reproduced/replayed; model/save/isolate/custom-hint/reward/progression/restart/relaunch/Campaign-isolation checks passed. Existing Campaign preserved.
 - Help titles/Learn by doing/vertical scroll removed, shorter instructions, tiny bottom-right Privacy. Outside/stone deselection (including practice), loss single Try again. Real-font menu/Endless/small Help/tools renders inspected; unsupported infinity text and tiny-font inheritance corrected before release.
 - Existing website updated for Endless/local saves, deployment0ca479cd; live home/support/privacy HTTP200 and Endless wording verified. Temporary local previews/check logs/build outputs and release helper/receipt removed after recording. Unrelated REVIEW_ANALYSIS.md preserved.
+
+
+## Build18 / listing refresh candidate
+Centered custom identity and cleaner menu, dedicated https://merge-routes.pages.dev links, updated1.1.0 rejected draft metadata. Existing Classic screenshots awaiting fresh native replacements; App Privacy web labels pending signed-in session. Review submission/release remains unchanged. Capture and final signed/Apple/group receipts follow.

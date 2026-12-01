@@ -466,15 +466,22 @@ class _GameState extends State<Game> {
                                                 padding:
                                                     const EdgeInsets.fromLTRB(
                                                         20, 12, 12, 4),
-                                                child: Row(children: [
-                                                  const Expanded(
-                                                      child: RouteBrand()),
-                                                  IconButton(
-                                                      tooltip: 'How to play',
-                                                      onPressed: help,
-                                                      icon: const Icon(Icons
-                                                          .help_outline_rounded))
-                                                ])),
+                                                child: Stack(
+                                                    alignment:
+                                                        Alignment.topCenter,
+                                                    children: [
+                                                      const Center(
+                                                          child: RouteBrand()),
+                                                      Positioned(
+                                                          right: 0,
+                                                          top: 0,
+                                                          child: IconButton(
+                                                              tooltip:
+                                                                  'How to play',
+                                                              onPressed: help,
+                                                              icon: const Icon(Icons
+                                                                  .help_outline_rounded)))
+                                                    ])),
                                             Padding(
                                                 padding:
                                                     const EdgeInsets.symmetric(

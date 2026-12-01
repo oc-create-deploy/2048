@@ -458,7 +458,7 @@ class _RouteGuideState extends State<RouteGuide> {
                                             horizontal: 12)),
                                     onPressed: () => launchUrl(
                                         Uri.parse(
-                                            'https://classic-2048-game.pages.dev/privacy/'),
+                                            'https://merge-routes.pages.dev/privacy/'),
                                         mode: LaunchMode.externalApplication),
                                     child: const Text('Privacy'))),
                           ])))))));

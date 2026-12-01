@@ -40,11 +40,13 @@ void main() {
 
   testWidgets('menu owns selection/help; gameplay has no branding or coach',
       (t) async {
+    final semantics = t.ensureSemantics();
     final p = MemoryProgress();
     await t.pumpWidget(GameApp(progress: p));
     await t.pumpAndSettle();
-    expect(find.text('Merge Routes'), findsOneWidget);
-    expect(find.text('Your routes'), findsOneWidget);
+    expect(find.bySemanticsLabel('Merge Routes'), findsOneWidget);
+    expect(find.text('Your routes'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(find.byTooltip('How to play'), findsOneWidget);
     await t.tap(find.text('LEVEL 2'));
     await t.pumpAndSettle();
@@ -62,6 +64,7 @@ void main() {
     await t.tap(find.text('Close'));
     await t.pumpAndSettle();
     expect(t.takeException(), isNull);
+    semantics.dispose();
   });
   testWidgets('Undo waits for earned reward; failed ad grants nothing',
       (t) async {
@@ -123,7 +126,8 @@ void main() {
       await t.pumpAndSettle();
     }
     expect(p.get('onboardingRevision'), routeGuideRevision);
-    expect(find.text('Your routes'), findsOneWidget);
+    expect(find.text('Your routes'), findsNothing);
+    expect(find.byType(LinearProgressIndicator), findsNothing);
     expect(p.get('moves'), 0);
     expect(t.takeException(), isNull);
   });
