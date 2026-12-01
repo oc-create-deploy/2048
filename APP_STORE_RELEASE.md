@@ -282,3 +282,11 @@ Version1.1.0(14), updated main-menu logo and matching cartoon launcher assets. N
 
 ## Build17 candidate — Endless and Help
 Seeded validated Endless mode with separate saves, reproducible current definitions, background prefetch and rewarded hints. Compact non-scrolling Help, small bottom-right Privacy, outside/stone deselection and one loss retry action. Local generator/save/UI/render checks passed. Final signed/Apple/internal-group receipt pending.
+
+
+## Verified Endless release — TestFlight 1.1.0 (17), 2026-12-01
+- Source9d3c1ac0a51078eb80a31c039acd9d13d54ef23a pushed. Workflow https://github.com/oc-create-deploy/2048/actions/runs/46630785046 succeeded on standard Intel macOS26: analyzer clean,30 checks passed, signed archive/export/upload succeeded.
+- Apple build/upload301a8001-b96b-4029-9a5a-0b5838344ec2 COMPLETE/VALID; existing internal groupinn membership verified, internal state IN_BETA_TESTING; English beta notes updated. No public/external submission or new testers. Only advisory90725 concerns future April2027 SDK requirements; current upload accepted. Actual tester-device installation unobserved.
+- Endless menu entry with independent saved seed/current definition/board, known validated witnesses, background next-two prefetch and bounded fallback. 288 distinct generated fixtures reproduced/replayed; model/save/isolate/custom-hint/reward/progression/restart/relaunch/Campaign-isolation checks passed. Existing Campaign preserved.
+- Help titles/Learn by doing/vertical scroll removed, shorter instructions, tiny bottom-right Privacy. Outside/stone deselection (including practice), loss single Try again. Real-font menu/Endless/small Help/tools renders inspected; unsupported infinity text and tiny-font inheritance corrected before release.
+- Existing website updated for Endless/local saves, deployment0ca479cd; live home/support/privacy HTTP200 and Endless wording verified. Temporary local previews/check logs/build outputs and release helper/receipt removed after recording. Unrelated REVIEW_ANALYSIS.md preserved.
