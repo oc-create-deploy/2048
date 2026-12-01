@@ -29,17 +29,11 @@ class _RouteGuideState extends State<RouteGuide> {
       hinted = <int?>[null, null, null, null];
   final histories = [for (var n = 0; n < 4; n++) <RouteState>[]];
   final errors = <String?>[null, null, null, null];
-  static const titles = [
-    'Make 16. Then find the exit.',
-    'Glide across the ice.',
-    'Enter. Turn. Follow the arrow.',
-    'A little help, whenever you need.'
-  ];
   static const intros = [
-    'Try it: tap one 8, then the other. Equal blocks merge. The gate opens when you make the goal.',
-    'Ice is a frozen surface, not a wall. Slide across it, stop at the edge, then turn toward the exit.',
-    'Enter the amber cell from below. Once on it, leave in the arrow direction—not the way you came.',
-    'Hints show a move, not an automatic action. In the real game, watch an ad for each Hint or Undo. These practice tools are free; Restart is always free.',
+    'Tap an 8, then the other 8 to make 16. Guide 16 through the gate to EXIT.',
+    'Slide across blue ice to its edge, then turn toward EXIT.',
+    'Enter arrows from any side; leave only in their direction.',
+    'Watch an ad for one Hint or Undo in the game. Practice here is free; Restart is always free.',
   ];
   void tap(int p) {
     final n = page, l = _lessons[n], b = boards[n];
@@ -60,6 +54,8 @@ class _RouteGuideState extends State<RouteGuide> {
         selected[n] = p;
         hinted[n] = null;
       } else {
+        selected[n] = null;
+        hinted[n] = null;
         errors[n] = n == 1
             ? 'Keep gliding to the blue cell at the far right.'
             : n == 2
@@ -146,14 +142,9 @@ class _RouteGuideState extends State<RouteGuide> {
                           child: Column(children: [
                             Padding(
                                 padding:
-                                    const EdgeInsets.fromLTRB(18, 10, 10, 8),
+                                    const EdgeInsets.fromLTRB(18, 4, 10, 4),
                                 child: Row(children: [
-                                  const Expanded(
-                                      child: Text('How to play',
-                                          style: TextStyle(
-                                              fontSize: 25,
-                                              fontWeight: FontWeight.w800,
-                                              color: routeInk))),
+                                  const Spacer(),
                                   TextButton(
                                       onPressed: finish,
                                       child: Text(widget.firstLaunch
@@ -231,181 +222,199 @@ class _RouteGuideState extends State<RouteGuide> {
                                     itemCount: 4,
                                     onPageChanged: (n) =>
                                         setState(() => page = n),
-                                    itemBuilder: (context, n) =>
-                                        SingleChildScrollView(
-                                            key: Key('guide-page-$n'),
-                                            padding: const EdgeInsets.fromLTRB(
-                                                20, 18, 20, 12),
-                                            child: Column(
-                                                crossAxisAlignment:
-                                                    CrossAxisAlignment.start,
-                                                children: [
-                                                  Text(
-                                                      'LEARN BY DOING  /  0${n + 1}',
-                                                      style: const TextStyle(
-                                                          fontSize: 9,
-                                                          letterSpacing: 1.6,
-                                                          fontWeight:
-                                                              FontWeight.w700,
-                                                          color: routeMint)),
-                                                  const SizedBox(height: 9),
-                                                  Text(titles[n],
-                                                      style: const TextStyle(
-                                                          fontSize: 25,
-                                                          height: 1.1,
-                                                          fontWeight:
-                                                              FontWeight.w800,
-                                                          letterSpacing: -.8,
-                                                          color: routeInk)),
-                                                  const SizedBox(height: 10),
-                                                  Text(intros[n],
-                                                      style: const TextStyle(
-                                                          fontSize: 13,
-                                                          height: 1.45,
-                                                          color: routeMuted)),
-                                                  const SizedBox(height: 17),
-                                                  Semantics(
-                                                      image: true,
-                                                      label: 'Playable ${const [
-                                                        'merge and gate',
-                                                        'ice',
-                                                        'one-way arrow',
-                                                        'Hint and Undo'
-                                                      ][n]} lesson',
-                                                      child: RouteBoard(
-                                                          key: Key(
-                                                              'guide-image-$n'),
-                                                          keyPrefix:
-                                                              'lesson-$n',
-                                                          rows: 3,
-                                                          level: _lessons[n],
-                                                          state: boards[n],
-                                                          motion: motions[n],
-                                                          onMotionEnd: () {
-                                                            if (mounted) {
-                                                              setState(() =>
-                                                                  motions[n] =
-                                                                      null);
-                                                            }
-                                                          },
-                                                          selected: selected[n],
-                                                          hinted: hinted[n],
-                                                          onTap: (p) {
-                                                            if (page == n) {
-                                                              tap(p);
-                                                            }
-                                                          })),
-                                                  const SizedBox(height: 12),
-                                                  Container(
-                                                      padding:
-                                                          const EdgeInsets.all(
-                                                              12),
-                                                      decoration: routeCard(
-                                                          accent: boards[n].won(
-                                                                  _lessons[n])
-                                                              ? routeMint
-                                                              : null),
-                                                      child: Row(children: [
-                                                        Icon(
-                                                            boards[n].won(
-                                                                    _lessons[n])
-                                                                ? Icons
-                                                                    .check_circle_outline_rounded
-                                                                : Icons
-                                                                    .touch_app_outlined,
-                                                            color: routeMint,
-                                                            size: 20),
-                                                        const SizedBox(
-                                                            width: 10),
-                                                        Expanded(
-                                                            child: Text(
-                                                                coach(n),
-                                                                style: const TextStyle(
-                                                                    fontSize:
-                                                                        12,
-                                                                    height:
-                                                                        1.35,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .w600,
-                                                                    color:
-                                                                        routeInk))),
-                                                      ])),
-                                                  const SizedBox(height: 10),
-                                                  Wrap(
-                                                      spacing: 8,
-                                                      alignment:
-                                                          WrapAlignment.end,
-                                                      crossAxisAlignment:
-                                                          WrapCrossAlignment
-                                                              .center,
-                                                      children: [
-                                                        if (n == 3)
-                                                          OutlinedButton.icon(
-                                                              onPressed:
-                                                                  demoHint,
-                                                              icon: const Icon(
-                                                                  Icons
-                                                                      .lightbulb_outline_rounded,
-                                                                  size: 16),
-                                                              label: const Text(
-                                                                  'Try Hint')),
-                                                        if (n == 3)
-                                                          const SizedBox(
-                                                              width: 8),
-                                                        if (n == 3)
-                                                          TextButton(
-                                                              onPressed: histories[
-                                                                          n]
-                                                                      .isEmpty
-                                                                  ? null
-                                                                  : () =>
-                                                                      setState(
-                                                                          () {
-                                                                        boards[
-                                                                            n] = histories[
-                                                                                n]
-                                                                            .removeLast();
-                                                                        selected[n] =
-                                                                            null;
-                                                                        hinted[n] =
-                                                                            null;
-                                                                        errors[n] =
-                                                                            null;
-                                                                      }),
-                                                              child: const Text(
-                                                                  'Undo')),
-                                                        TextButton.icon(
-                                                            onPressed: () =>
-                                                                reset(n),
-                                                            icon: const Icon(
-                                                                Icons
-                                                                    .restart_alt_rounded,
-                                                                size: 16),
-                                                            label: const Text(
-                                                                'Reset')),
-                                                      ]),
-                                                  Padding(
-                                                      padding:
-                                                          const EdgeInsets.only(
-                                                              top: 4),
-                                                      child: Text(
-                                                          n == 0
-                                                              ? 'One move per slide. No diagonals, jumping, or random spawns.'
-                                                              : n == 1
-                                                                  ? 'Ice stops at walls, board edges, locked gates, or an equal-tile merge.'
-                                                                  : n == 2
-                                                                      ? 'You can enter from any side. Leaving and passing through must follow the arrow.'
-                                                                      : 'Real routes have a move limit. Hint and Undo each require a rewarded ad. Open Help from the main menu.',
+                                    itemBuilder: (context, n) => LayoutBuilder(
+                                        builder: (context, box) => FittedBox(
+                                            fit: BoxFit.scaleDown,
+                                            alignment: Alignment.topCenter,
+                                            child: SizedBox(
+                                                width: box.maxWidth - 32,
+                                                child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    crossAxisAlignment:
+                                                        CrossAxisAlignment
+                                                            .start,
+                                                    children: [
+                                                      Text(intros[n],
                                                           style: const TextStyle(
-                                                              fontSize: 11,
+                                                              fontSize: 13,
                                                               height: 1.45,
                                                               color:
-                                                                  routeMuted))),
-                                                ])))),
+                                                                  routeMuted)),
+                                                      const SizedBox(
+                                                          height: 17),
+                                                      Semantics(
+                                                          image: true,
+                                                          label:
+                                                              'Playable ${const [
+                                                            'merge and gate',
+                                                            'ice',
+                                                            'one-way arrow',
+                                                            'Hint and Undo'
+                                                          ][n]} lesson',
+                                                          child: TapRegion(
+                                                              onTapOutside:
+                                                                  (_) {
+                                                                if (mounted &&
+                                                                    selected[
+                                                                            n] !=
+                                                                        null) {
+                                                                  setState(() {
+                                                                    selected[
+                                                                            n] =
+                                                                        null;
+                                                                    hinted[n] =
+                                                                        null;
+                                                                  });
+                                                                }
+                                                              },
+                                                              child: RouteBoard(
+                                                                  key: Key(
+                                                                      'guide-image-$n'),
+                                                                  keyPrefix:
+                                                                      'lesson-$n',
+                                                                  rows: 3,
+                                                                  level:
+                                                                      _lessons[
+                                                                          n],
+                                                                  state:
+                                                                      boards[n],
+                                                                  motion:
+                                                                      motions[
+                                                                          n],
+                                                                  onMotionEnd:
+                                                                      () {
+                                                                    if (mounted) {
+                                                                      setState(() =>
+                                                                          motions[n] =
+                                                                              null);
+                                                                    }
+                                                                  },
+                                                                  selected:
+                                                                      selected[
+                                                                          n],
+                                                                  hinted:
+                                                                      hinted[n],
+                                                                  onTap: (p) {
+                                                                    if (page ==
+                                                                        n) {
+                                                                      tap(p);
+                                                                    }
+                                                                  }))),
+                                                      const SizedBox(
+                                                          height: 12),
+                                                      Container(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .all(12),
+                                                          decoration: routeCard(
+                                                              accent: boards[n].won(
+                                                                      _lessons[
+                                                                          n])
+                                                                  ? routeMint
+                                                                  : null),
+                                                          child: Row(children: [
+                                                            Icon(
+                                                                boards[n].won(
+                                                                        _lessons[
+                                                                            n])
+                                                                    ? Icons
+                                                                        .check_circle_outline_rounded
+                                                                    : Icons
+                                                                        .touch_app_outlined,
+                                                                color:
+                                                                    routeMint,
+                                                                size: 20),
+                                                            const SizedBox(
+                                                                width: 10),
+                                                            Expanded(
+                                                                child: Text(
+                                                                    coach(n),
+                                                                    style: const TextStyle(
+                                                                        fontSize:
+                                                                            12,
+                                                                        height:
+                                                                            1.35,
+                                                                        fontWeight:
+                                                                            FontWeight
+                                                                                .w600,
+                                                                        color:
+                                                                            routeInk))),
+                                                          ])),
+                                                      const SizedBox(
+                                                          height: 10),
+                                                      Wrap(
+                                                          spacing: 8,
+                                                          alignment:
+                                                              WrapAlignment.end,
+                                                          crossAxisAlignment:
+                                                              WrapCrossAlignment
+                                                                  .center,
+                                                          children: [
+                                                            if (n == 3)
+                                                              OutlinedButton.icon(
+                                                                  onPressed:
+                                                                      demoHint,
+                                                                  icon: const Icon(
+                                                                      Icons
+                                                                          .lightbulb_outline_rounded,
+                                                                      size: 16),
+                                                                  label: const Text(
+                                                                      'Try Hint')),
+                                                            if (n == 3)
+                                                              const SizedBox(
+                                                                  width: 8),
+                                                            if (n == 3)
+                                                              TextButton(
+                                                                  onPressed: histories[
+                                                                              n]
+                                                                          .isEmpty
+                                                                      ? null
+                                                                      : () =>
+                                                                          setState(
+                                                                              () {
+                                                                            boards[n] =
+                                                                                histories[n].removeLast();
+                                                                            selected[n] =
+                                                                                null;
+                                                                            hinted[n] =
+                                                                                null;
+                                                                            errors[n] =
+                                                                                null;
+                                                                          }),
+                                                                  child: const Text(
+                                                                      'Undo')),
+                                                            TextButton.icon(
+                                                                onPressed: () =>
+                                                                    reset(n),
+                                                                icon: const Icon(
+                                                                    Icons
+                                                                        .restart_alt_rounded,
+                                                                    size: 16),
+                                                                label: const Text(
+                                                                    'Reset')),
+                                                          ]),
+                                                      Padding(
+                                                          padding:
+                                                              const EdgeInsets
+                                                                  .only(top: 4),
+                                                          child: Text(
+                                                              n == 0
+                                                                  ? 'One move per slide. No diagonals, jumping, or random spawns.'
+                                                                  : n == 1
+                                                                      ? 'Ice stops at walls, board edges, locked gates, or an equal-tile merge.'
+                                                                      : n == 2
+                                                                          ? 'You can enter from any side. Leaving and passing through must follow the arrow.'
+                                                                          : 'Hint: tap 1, then 2. Undo reverses one move.',
+                                                              style: const TextStyle(
+                                                                  fontSize: 11,
+                                                                  height: 1.45,
+                                                                  color:
+                                                                      routeMuted))),
+                                                    ])))))),
                             Padding(
                                 padding:
-                                    const EdgeInsets.fromLTRB(20, 8, 20, 16),
+                                    const EdgeInsets.fromLTRB(20, 6, 20, 8),
                                 child: Row(children: [
                                   if (page > 0)
                                     TextButton(
@@ -436,11 +445,21 @@ class _RouteGuideState extends State<RouteGuide> {
                                                   : 'Back to game')
                                               : 'Next lesson'))),
                                 ])),
-                            TextButton(
-                                onPressed: () => launchUrl(
-                                    Uri.parse(
-                                        'https://classic-2048-game.pages.dev/privacy/'),
-                                    mode: LaunchMode.externalApplication),
-                                child: const Text('Privacy')),
+                            Align(
+                                alignment: Alignment.bottomRight,
+                                child: TextButton(
+                                    style: TextButton.styleFrom(
+                                        textStyle: const TextStyle(
+                                            fontSize: 7, fontFamily: 'Fredoka'),
+                                        minimumSize: const Size(48, 32),
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 12)),
+                                    onPressed: () => launchUrl(
+                                        Uri.parse(
+                                            'https://classic-2048-game.pages.dev/privacy/'),
+                                        mode: LaunchMode.externalApplication),
+                                    child: const Text('Privacy'))),
                           ])))))));
 }

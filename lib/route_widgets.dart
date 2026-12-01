@@ -352,8 +352,9 @@ class RouteResult extends StatelessWidget {
             alignment: WrapAlignment.center,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              TextButton(onPressed: onRestart, child: const Text('Replay')),
-              const Text('·', style: TextStyle(color: routeMuted)),
+              if (won)
+                TextButton(onPressed: onRestart, child: const Text('Replay')),
+              if (won) const Text('·', style: TextStyle(color: routeMuted)),
               TextButton(onPressed: onRoutes, child: const Text('All routes'))
             ]),
       ]));

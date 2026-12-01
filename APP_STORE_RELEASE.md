@@ -278,3 +278,7 @@ Version1.1.0(14), updated main-menu logo and matching cartoon launcher assets. N
 - Apple build/uploadc2bbe844-caf3-4752-9d74-33e96d5bce22 COMPLETE/VALID; existing internal groupinn membership verified, internal state IN_BETA_TESTING. English notes updated. No public/external submission or tester invitations. Advisory90725 only concerns April2027 SDK requirements; current upload accepted.
 - Privacy final Help footer; framed Help without app branding; level-list bottom fade/end spacing; amber selected state/check/semantics; textured ice/stone and separate normal-colored lightly frosted/slippery block above ice. Reduced-motion support, campaign/saves/rules/rewards preserved. Local10 checks/render review passed incl320×568 Help; native24 passed. Actual tester device installation unobserved.
 - Site instructions updated for relocated Privacy: existing Pages deployment47157f79, live privacy/support HTTP200 and expected content verified. Temporary local renders/tests/check logs/build output and ASC helper/receipt removed; unrelated REVIEW_ANALYSIS.md preserved.
+
+
+## Build17 candidate — Endless and Help
+Seeded validated Endless mode with separate saves, reproducible current definitions, background prefetch and rewarded hints. Compact non-scrolling Help, small bottom-right Privacy, outside/stone deselection and one loss retry action. Local generator/save/UI/render checks passed. Final signed/Apple/internal-group receipt pending.

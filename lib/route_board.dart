@@ -413,7 +413,7 @@ class RouteCell extends StatelessWidget {
         label:
             '${hintSource ? 'Hint start 1, ' : hintTarget ? 'Hint destination 2, ' : ''}$description',
         child: GestureDetector(
-            onTap: wall ? null : onTap,
+            onTap: onTap,
             child: AnimatedContainer(
                 duration: const Duration(milliseconds: 160),
                 decoration: BoxDecoration(

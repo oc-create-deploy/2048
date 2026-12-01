@@ -26,7 +26,20 @@ List<(int, int)>? cachedRouteHint(int index, RouteState current) {
 }
 
 // Only primitive state crosses the native isolate boundary; no UI/cache objects.
-Map<String, Object?> routeHintPayload(int index, RouteState state) => {
+Map<String, Object?> routeHintPayload(int index, RouteState state,
+        {RouteLevel? customLevel}) =>
+    {
+      if (customLevel != null)
+        'level': {
+          'path': customLevel.path,
+          'budget': customLevel.budget,
+          'gate': customLevel.gate,
+          'target': customLevel.target,
+          'ice': customLevel.ice.toList(),
+          'directions': [
+            for (final e in customLevel.directions.entries) [e.key, e.value]
+          ]
+        },
       'index': index,
       'moves': state.moves,
       'tiles': [
@@ -41,8 +54,22 @@ Map<String, Object?> solveHintPayload(Map<String, Object?> input) {
         (pair as List)[0] as int: pair[1] as int
     };
     final state = RouteState(tiles, input['moves'] as int);
-    final path = cachedRouteHint(index, state) ??
-        solveRoute(routeLevels[index], state,
+    final raw = input['level'];
+    final custom = raw is Map
+        ? RouteLevel(
+            List<int>.from(raw['path'] as List),
+            {},
+            raw['budget'] as int,
+            raw['gate'] as int?,
+            raw['target'] as int,
+            Set<int>.from(raw['ice'] as List),
+            {
+              for (final pair in raw['directions'] as List)
+                (pair as List)[0] as int: pair[1] as int
+            })
+        : null;
+    final path = (custom == null ? cachedRouteHint(index, state) : null) ??
+        solveRoute(custom ?? routeLevels[index], state,
             maxVisited: 80000, timeLimitMillis: 2500);
     return {
       'status': path == null ? 'noRoute' : 'found',
