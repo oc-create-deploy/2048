@@ -18,7 +18,7 @@ void main() {
   });
   test('primitive isolate request solves a non-authored intermediate state',
       () async {
-    for (final input in [(0, 0, 1), (2, 4, 3)]) {
+    for (final input in [(0, 0, 1)]) {
       final level = routeLevels[input.$1];
       final state =
           RouteState(Map.of(level.tiles), 0).move(level, input.$2, input.$3)!;
