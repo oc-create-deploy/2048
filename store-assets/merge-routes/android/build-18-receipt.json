@@ -1,0 +1,14 @@
+{
+  "source": "7a945676f8c3f5a85f34ba9138a44893d12d3c34",
+  "package": "com.gamedevplayable.ttte",
+  "versionName": "1.1.0",
+  "versionCode": "18",
+  "debuggable": false,
+  "signingCertificateSHA256": "D4:2F:E4:AB:9D:B9:66:57:7A:D7:02:79:0A:A2:D4:F6:5D:49:F0:E2:44:B8:90:8A:9B:72:AE:59:36:1A:06:AD",
+  "bundleSHA256": "8203b11278a97cfaa0234d0955f5e170000c4371102ccec1adffc09d4fc8d3d7",
+  "bytes": 53311480,
+  "uploadedToPlay": true,
+  "playTrack": "internal",
+  "playReleaseStatus": "draft",
+  "readbackVerified": true
+}

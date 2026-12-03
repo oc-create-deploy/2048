@@ -24,3 +24,16 @@ The initial Android compile (run47098572054) exhausted the inherited1536MB Java 
 - https://github.com/oc-create-deploy/2048/actions/runs/47099500806 completed successfully: focused checks, native Android debug compile and artifact upload. Artifact15714468982 `merge-routes-android-test-apk`, archive80858598bytes, GitHub archive digestsha256:c9d80d262ac0caa982e1df8770781a879b433db2184c4fad3ecf7fcf352975a1. Remote retention2days; no local APK archive retained. This is a debug-signed test-ad build, not a Play-ready release or proof of device/ad/consent/reward behavior.
 - Previousrun47098572054 failed with the inherited Javaheap/Jetifier problem before producing a verified APK. Correctedrun passed. No Play upload or signing-key creation occurred.
 - Google web sign-in rejected the managed browser before a passkey prompt. Await a user-connected signed-in browser or Play API service-account JSON with app-scoped rights. Confirm existing app/package and upload key before signing a release.
+
+## Signed Android bundle — 2026-12-03
+- Source `7a945676f8c3f5a85f34ba9138a44893d12d3c34`; version 1.1.0 (18), package `com.gamedevplayable.ttte`, non-debuggable, production Android ad units.
+- [Signed build run](https://github.com/oc-create-deploy/2048/actions/runs/47101504733) passed. Signature, upload-certificate match, merged package, non-debuggable flag and Android AdMob app ID checked in CI. Downloaded bundle size/hash and signing certificate independently read back locally.
+- Bundle: 53,311,480 bytes; SHA256 `8203b11278a97cfaa0234d0955f5e170000c4371102ccec1adffc09d4fc8d3d7`.
+- [Distribution artifact](https://github.com/oc-create-deploy/2048/actions/runs/47101504733/artifacts/15716480841) contains AAB and receipt, three-day remote retention. A durable local distribution copy is preserved outside git. Private upload key is retained securely; signing passwords and service-account key must never be committed.
+- User created the Play Console draft and provided its URL. Service-account OAuth succeeded; app-specific API draft edit, bundle/track/listing reads succeeded. Empty tracks and no bundles were observed. Inspection edit was discarded. Actual device/ad/consent/reward verification remains outstanding.
+
+## Play internal-testing draft saved — 2026-12-03
+- The newly created app accepted the first bundle through the API in practice; a manual initial Console upload was not needed here. This corrects the earlier conservative bootstrap instruction based on the general Edits guide.
+- Bundle 18 uploaded with the exact verified SHA256 above. Internal track updated to `draft`, validated, committed and read back from a fresh edit: internal release `1.1.0 (18)` remains `draft`; production/beta/alpha tracks have no releases.
+- Commit initially rejected `changesNotSentForReview=true` because this app requires the parameter omitted. Retried only after asserting draft status; used `ERROR_IF_IN_REVIEW`. Commit succeeded. No completed track release or rollout was requested; no tester availability is claimed.
+- Service-account authentication and app edit/upload rights are now verified. Remaining Console setup includes app-content/Data Safety/ads/age-rating declarations, listing/assets and tester setup. Native Android device behavior remains unverified.
