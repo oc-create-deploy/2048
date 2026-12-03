@@ -10,8 +10,8 @@ import 'package:flutter_2048/endless_routes.dart';
 // Navigate the real app and earn Campaign unlocks through real moves.
 // No screenshot-only styles, fake inventory, reward grants or hidden UI.
 void main() {
-  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-  testWidgets('capture current real iPhone screens', (t) async {
+  final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
+  testWidgets('capture current real mobile screens', (t) async {
     Future<void> pause([int ms = 900]) async {
       for (var n = 0; n < ms; n += 100) {
         await t.pump(const Duration(milliseconds: 100));
@@ -27,8 +27,13 @@ void main() {
     Future<void> mark(String name) async {
       await pause();
       expect(t.takeException(), isNull);
+      if (Platform.isAndroid) {
+        await binding.takeScreenshot(name);
+        return;
+      }
       // The host captures the simulator display during this stable interval.
-      final acknowledgement = File('${Directory.systemTemp.path}/store-$name.ack');
+      final acknowledgement =
+          File('${Directory.systemTemp.path}/store-$name.ack');
       if (acknowledgement.existsSync()) acknowledgement.deleteSync();
       debugPrint('STORE_SCREENSHOT_READY:$name:${acknowledgement.path}');
       await t.runAsync(() async {
@@ -53,6 +58,10 @@ void main() {
     }
 
     await app.main();
+    if (Platform.isAndroid) {
+      await binding.convertFlutterSurfaceToImage();
+      await t.pump();
+    }
     await pause(1800);
     if (find.text('Skip').evaluate().isNotEmpty) await tap(find.text('Skip'));
     expect(find.textContaining('Continue ·'), findsOneWidget);
