@@ -15,3 +15,6 @@ Run the manual Android build check workflow. It creates a debug-signed test-ad A
 - Complete Google Play Data Safety/ads/content declarations for the actual Android SDK and publisher configuration. The earlier iOS SDK manifest audit is not an Android Data Safety declaration. Configure regional consent messages and app readiness in AdMob.
 
 References: https://developers.google.com/admob/flutter/quick-start and https://developers.google.com/admob/flutter/test-ads.
+
+## Build troubleshooting
+The initial Android compile (run47098572054) exhausted the inherited1536MB Java heap in JetifyTransform on Flutter engine jars. All current plugins use AndroidX; disabled obsolete Jetifier rewriting and raised Gradle heap to4GB with two workers. This is build configuration, not a failed gameplay or ad-reward check.
