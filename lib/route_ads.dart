@@ -3,10 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
-// Public publisher identifiers, supplied for this iOS app. Never use iOS IDs on Android.
-const routeAdMobAppId = 'ca-app-pub-2972438035188576~7380968317';
-const routeBannerUnitId = 'ca-app-pub-2972438035188576/8245338328';
-const routeTestBannerUnitId = 'ca-app-pub-3940256099942544/2435281174';
+import 'route_ad_units.dart';
+
 const routeTestAds =
     bool.fromEnvironment('MERGE_TEST_ADS', defaultValue: false);
 
@@ -14,9 +12,14 @@ class RouteAds extends ChangeNotifier {
   static final instance = RouteAds();
   bool requested = false, ready = false, privacyRequired = false;
   Future<void>? _sdk;
-  bool get supported => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
-  String get bannerUnit =>
-      routeTestAds || kDebugMode ? routeTestBannerUnitId : routeBannerUnitId;
+  bool get supported =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.android);
+  String get bannerUnit => routeBannerUnitFor(defaultTargetPlatform,
+      testAds: routeTestAds || kDebugMode);
+  String get rewardUnit => routeRewardUnitFor(defaultTargetPlatform,
+      testAds: routeTestAds || kDebugMode);
   void initialize() {
     if (!supported || requested) return;
     requested = true;

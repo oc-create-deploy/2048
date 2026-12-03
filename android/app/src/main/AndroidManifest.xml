@@ -4,8 +4,8 @@
         android:label="Merge Routes"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
-        <!-- Android development uses Google sample app ID; supplied production IDs are iOS-only. -->
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713"/>
+        <!-- Supplied Android app ID; debug builds request platform-specific test units. -->
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-2972438035188576~2374419768"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

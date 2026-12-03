@@ -1,10 +1,6 @@
 import 'dart:async';
-import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'route_ads.dart';
-
-const routeRewardUnit = 'ca-app-pub-2972438035188576/1711186739';
-const routeTestRewardUnit = 'ca-app-pub-3940256099942544/1712485313';
 
 /// One earned SDK reward authorizes one requested action. Dismissal alone never does.
 class RouteRewards {
@@ -41,9 +37,7 @@ class RouteRewards {
     });
     try {
       unawaited(RewardedAd.load(
-          adUnitId: routeTestAds || kDebugMode
-              ? routeTestRewardUnit
-              : routeRewardUnit,
+          adUnitId: RouteAds.instance.rewardUnit,
           request: const AdRequest(nonPersonalizedAds: true),
           rewardedAdLoadCallback: RewardedAdLoadCallback(
             onAdLoaded: (ad) {

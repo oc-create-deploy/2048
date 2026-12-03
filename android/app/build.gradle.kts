@@ -4,6 +4,18 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Upload signing is supplied out of band; never ship a debug-signed release.
+val uploadStore = providers.environmentVariable("MERGE_ANDROID_KEYSTORE").orNull
+val uploadStorePassword = providers.environmentVariable("MERGE_ANDROID_STORE_PASSWORD").orNull
+val uploadAlias = providers.environmentVariable("MERGE_ANDROID_KEY_ALIAS").orNull
+val uploadKeyPassword = providers.environmentVariable("MERGE_ANDROID_KEY_PASSWORD").orNull
+val hasUploadSigning = listOf(uploadStore, uploadStorePassword, uploadAlias, uploadKeyPassword)
+    .all { !it.isNullOrBlank() }
+if (gradle.startParameter.taskNames.any { it.contains("Release", ignoreCase = true) } &&
+    !hasUploadSigning) {
+    throw GradleException("Android release requires the MERGE_ANDROID_* upload-signing environment variables. Debug builds do not require these.")
+}
+
 android {
     namespace = "com.gamedevplayable.ttte"
     compileSdk = flutter.compileSdkVersion
@@ -29,11 +41,20 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (hasUploadSigning) {
+            create("upload") {
+                storeFile = file(uploadStore!!)
+                storePassword = uploadStorePassword
+                keyAlias = uploadAlias
+                keyPassword = uploadKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasUploadSigning) signingConfigs.getByName("upload") else null
         }
     }
 }
