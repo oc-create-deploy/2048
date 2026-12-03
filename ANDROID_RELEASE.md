@@ -18,3 +18,9 @@ References: https://developers.google.com/admob/flutter/quick-start and https://
 
 ## Build troubleshooting
 The initial Android compile (run47098572054) exhausted the inherited1536MB Java heap in JetifyTransform on Flutter engine jars. All current plugins use AndroidX; disabled obsolete Jetifier rewriting and raised Gradle heap to4GB with two workers. This is build configuration, not a failed gameplay or ad-reward check.
+
+## Verified Android test build — 2026-12-03
+- Sources324c6b7 (Android AdMob/signing guard) and15dd25d (Gradle memory/Jetifier fix) pushed. Local analyzer, two ad-routing checks and existing menu smoke passed.
+- https://github.com/oc-create-deploy/2048/actions/runs/47099500806 completed successfully: focused checks, native Android debug compile and artifact upload. Artifact15714468982 `merge-routes-android-test-apk`, archive80858598bytes, GitHub archive digestsha256:c9d80d262ac0caa982e1df8770781a879b433db2184c4fad3ecf7fcf352975a1. Remote retention2days; no local APK archive retained. This is a debug-signed test-ad build, not a Play-ready release or proof of device/ad/consent/reward behavior.
+- Previousrun47098572054 failed with the inherited Javaheap/Jetifier problem before producing a verified APK. Correctedrun passed. No Play upload or signing-key creation occurred.
+- Google web sign-in rejected the managed browser before a passkey prompt. Await a user-connected signed-in browser or Play API service-account JSON with app-scoped rights. Confirm existing app/package and upload key before signing a release.

@@ -364,3 +364,7 @@ Build16 first run46619776240 stopped before archive/upload:23 checks passed, one
 
 ### Native listing capture
 Use App Store Assets workflow. The real integration test launches main/Hive and earns Campaign unlocks with actual solution moves, then captures menu, Campaign2/4, seeded Endless and playable Ice Help. The host writes a sandbox-file acknowledgement only after simctl writes each native image, preventing stdout lag from capturing a later screen. A fresh simulator with advertising DNS temporarily unavailable exercises the existing offline/no-fill UI; production ad code is not altered. Runner hosts are restored afterward. Inspect the actual five PNGs and opacity before upload; do not accept test creatives, consent dialogs, loading or incorrect routes. Preserve accepted distribution screenshots, not raw validation artifacts.
+
+
+### Android AdMob preparation (2026-12-03)
+Supplied Android app/banner/rewarded configuration is now separated from iOS. UMP consent and earned-only Hint/Undo gating support Android; debug builds use Google's Android test units. Native test APK build verified in run47099500806 after correcting inherited Gradle memory/Jetifier settings. iOS production identifiers unchanged. Play publishing, confirmed upload signing, Android device/ad validation and Android Data Safety remain prerequisites, not completed claims. See ANDROID_RELEASE.md.
