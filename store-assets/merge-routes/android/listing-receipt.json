@@ -1,0 +1,63 @@
+{
+  "package": "com.gamedevplayable.ttte",
+  "saved": false,
+  "blocker": "Public support email required by Play validation",
+  "internalRelease": "1.1.0 (18) draft",
+  "images": {
+    "icon": [
+      {
+        "id": "11610905569508966831",
+        "url": "https://lh3.googleusercontent.com/yFhJX4Mm2M5eZQd9yHkzYOAY-yPBjW0jq69LQIThBS5qXdBRicR2PDjVKR7V1XPy7rkm",
+        "sha1": "2bf8d880010ce73ff36de63f36b6e644bd6f8c84",
+        "sha256": "98f9c671c0c3e821f513857b4554f93dc8bb61f7363a117cfd7c85c5aa878ae5",
+        "aiGeneratedState": "aiGeneratedStateUnspecified"
+      }
+    ],
+    "featureGraphic": [
+      {
+        "id": "1666964677233320292",
+        "url": "https://lh3.googleusercontent.com/Zl3UdDqRgtFLfK_SRhy-etMxZu9yNrQVHU9q-EsdKSnJ8742qv9MUBgkM4UEmjuMGNk",
+        "sha1": "5edd4ebdc9d7486867d45bf102db5e24919489f6",
+        "sha256": "cb8a4cd38d4e950990ae1da20a6f64a44523d9d5cef57f04dbabb0736ec09007",
+        "aiGeneratedState": "aiGeneratedStateUnspecified"
+      }
+    ],
+    "phoneScreenshots": [
+      {
+        "id": "13016474213026742530",
+        "url": "https://lh3.googleusercontent.com/VsRu4Ba0KSZ2Uh8pwkB5yiSyynXXL_IyS3lRt3uLHTA4eLkWtFcPm1O6a2_HMEk0GhE",
+        "sha1": "b98fe435291b359e85010771e49c0f0e5062e886",
+        "sha256": "2280db773c19fea75be210050f36b2cce052bdec42288ea57f252f92ecc03069",
+        "aiGeneratedState": "aiGeneratedStateUnspecified"
+      },
+      {
+        "id": "15622310117317920482",
+        "url": "https://lh3.googleusercontent.com/wJGFV6FQvqa-Z8WNorQihasi7W2w-xxsaZw_BLAKkYqRajBlrm1u5dW4SLgdA9Z5VQ",
+        "sha1": "6743c29dc83cd1c792782ff79bfb86d2746d755c",
+        "sha256": "cf0f44abf0287c906d557e13e982bc32d5e97722e69f221654b0b4c3e86be73d",
+        "aiGeneratedState": "aiGeneratedStateUnspecified"
+      },
+      {
+        "id": "7307972589500631233",
+        "url": "https://lh3.googleusercontent.com/CnwKYMUv6rl-r55BclKH3MQV6ujoZ5st9T51jV03aBVidEGDmAV49QF8yBkr7WTWVcY",
+        "sha1": "814bcfc2ff06c46ecbd2cd1d691776ff65b6df64",
+        "sha256": "cf680c92f621082539048d9f7ee731aba40237a0b0111e9428d72be5ceaace42",
+        "aiGeneratedState": "aiGeneratedStateUnspecified"
+      },
+      {
+        "id": "2228576561985706839",
+        "url": "https://lh3.googleusercontent.com/dvMnmBHu5F71ZcJGk6g2XfYoN7zSV_RymvRgiNXw4K2MOVCDJOr3cXSx6jDgXlQKZQ",
+        "sha1": "6d468b444b6f5f7618186d0337c4372762f188b6",
+        "sha256": "08b3afeb455685b34fcb8bcd788754b35bbad1585827f95b0cd197e17de342a1",
+        "aiGeneratedState": "aiGeneratedStateUnspecified"
+      },
+      {
+        "id": "8554781619922777607",
+        "url": "https://lh3.googleusercontent.com/j2qHQux1Hyk3LcJRN1kR9MNeTYe_QmSSZNM7pZ9quYHhw6xFbdfOzrWo3YPpo7G3lIdE",
+        "sha1": "533dc2b230476b3216a8d29be30d280f41986b6b",
+        "sha256": "779348bdf639c1fa2ba2bf4380fe6775497a116c601865e790cb44cf725e8655",
+        "aiGeneratedState": "aiGeneratedStateUnspecified"
+      }
+    ]
+  }
+}

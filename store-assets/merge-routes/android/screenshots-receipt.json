@@ -1,0 +1,40 @@
+{
+  "workflowRun": 47104890506,
+  "source": "465661a",
+  "platform": "Android",
+  "capture": "native Flutter integration screenshot on Pixel 6 API35; offline/no-fill shipped behavior",
+  "images": [
+    {
+      "name": "01-main-menu.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "2280db773c19fea75be210050f36b2cce052bdec42288ea57f252f92ecc03069"
+    },
+    {
+      "name": "02-campaign-branches.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "cf0f44abf0287c906d557e13e982bc32d5e97722e69f221654b0b4c3e86be73d"
+    },
+    {
+      "name": "03-ice-and-arrows.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "cf680c92f621082539048d9f7ee731aba40237a0b0111e9428d72be5ceaace42"
+    },
+    {
+      "name": "04-endless.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "08b3afeb455685b34fcb8bcd788754b35bbad1585827f95b0cd197e17de342a1"
+    },
+    {
+      "name": "05-playable-help.png",
+      "width": 1080,
+      "height": 2400,
+      "sha256": "779348bdf639c1fa2ba2bf4380fe6775497a116c601865e790cb44cf725e8655"
+    }
+  ],
+  "visuallyInspected": true,
+  "savedToPlay": false
+}
