@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "response": "{\n  \"error\": {\n    \"code\": 400,\n    \"message\": \"Invalid safety labels declaration:\\nResponse missing for PSL_SUPPORTED_ACCOUNT_CREATION_METHODS\",\n    \"status\": \"INVALID_ARGUMENT\"\n  }\n}\n",
+  "sdk": "Google Mobile Ads Android 25.5.0, UMP4.0.0",
+  "source": "https://developers.google.com/admob/android/privacy/play-data-disclosure",
+  "uiReadbackVerified": false
+}

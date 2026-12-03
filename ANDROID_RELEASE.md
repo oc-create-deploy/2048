@@ -47,3 +47,6 @@ The initial Android compile (run47098572054) exhausted the inherited1536MB Java 
 
 ## Google Play product listing saved — 2026-12-03
 User supplied public support email contact@globalistallc.com. Recreated the expired edit, uploaded the prepared copy/icon/feature graphic/five native phone screenshots, set contact email and product website, validated and committed successfully. Fresh edit readback verified email, copy, all seven assets and internal1.1.0(18) still draft; production has no release. Supplied service-account credential used privately. Listing save blocker resolved. App-content/ads/Data Safety/target audience/rating/privacy-link declarations, tester setup and actual ad/reward verification remain before distribution. No testing rollout or public release performed.
+
+## Remaining declaration access check
+Live Android Publisher discovery exposes Data Safety CSV upload and Google-Group tester management, but not the ordinary privacy URL/ads/rating/target-audience Console forms. Checked browser profiles: managed sign-in remains rejected, user/chrome unconnected. Prepared console-fields.md and Android-specific Data Safety draft; public sample rejected400 for missing current account-creation field. No Data Safety save claimed; obtain current app CSV or signed-in browser. Internal release remains draft.
