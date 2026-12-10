@@ -1,0 +1,66 @@
+name: Android Proappic SDK acceptance
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: merge-proappic-sdk-acceptance
+  cancel-in-progress: false
+jobs:
+  sdk-acceptance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PROAPPIC_APP_ID: ${{ secrets.PROAPPIC_APP_ID }}
+      PROAPPIC_SDK_KEY: ${{ secrets.PROAPPIC_SDK_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch pinned private Proappic Android SDK
+        uses: actions/checkout@v4
+        with:
+          repository: oc-create-deploy/attribution-sdk-android
+          ref: f7acdb1d181f420c479160065313f8b01ab42e34
+          path: .proappic-sdk
+          ssh-key: ${{ secrets.PROAPPIC_SDK_READONLY_KEY }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.5'
+          cache: true
+      - run: flutter pub get
+      - name: Analyze and run the app tests
+        run: |
+          flutter analyze
+          flutter test
+      - name: Build SDK-enabled test-ad APK
+        run: |
+          test -n "$PROAPPIC_APP_ID"
+          test -n "$PROAPPIC_SDK_KEY"
+          flutter build apk --debug --dart-define=MERGE_TEST_ADS=true
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Real app SDK delivery and restart check
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk
+            python3 scripts/check-proappic-android.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: merge-routes-proappic-acceptance
+          path: |
+            proappic-qa/receipt.json
+            build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 1
+          if-no-files-found: error

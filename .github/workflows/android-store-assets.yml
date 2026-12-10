@@ -12,6 +12,14 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch pinned private Proappic Android SDK
+        uses: actions/checkout@v4
+        with:
+          repository: oc-create-deploy/attribution-sdk-android
+          ref: f7acdb1d181f420c479160065313f8b01ab42e34
+          path: .proappic-sdk
+          ssh-key: ${{ secrets.PROAPPIC_SDK_READONLY_KEY }}
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

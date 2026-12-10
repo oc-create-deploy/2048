@@ -12,6 +12,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - name: Fetch pinned private Proappic Android SDK
+        uses: actions/checkout@v4
+        with:
+          repository: oc-create-deploy/attribution-sdk-android
+          ref: f7acdb1d181f420c479160065313f8b01ab42e34
+          path: .proappic-sdk
+          ssh-key: ${{ secrets.PROAPPIC_SDK_READONLY_KEY }}
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -23,6 +31,8 @@ jobs:
       - run: flutter pub get
       - name: Build with private upload signing
         env:
+          PROAPPIC_APP_ID: ${{ secrets.PROAPPIC_APP_ID }}
+          PROAPPIC_SDK_KEY: ${{ secrets.PROAPPIC_SDK_KEY }}
           MERGE_ANDROID_KEYSTORE_BASE64: ${{ secrets.MERGE_ANDROID_KEYSTORE_BASE64 }}
           MERGE_ANDROID_STORE_PASSWORD: ${{ secrets.MERGE_ANDROID_STORE_PASSWORD }}
           MERGE_ANDROID_KEY_ALIAS: ${{ secrets.MERGE_ANDROID_KEY_ALIAS }}
@@ -32,6 +42,8 @@ jobs:
           trap 'rm -f "$MERGE_ANDROID_KEYSTORE"' EXIT
           printf '%s' "$MERGE_ANDROID_KEYSTORE_BASE64" | base64 --decode > "$MERGE_ANDROID_KEYSTORE"
           chmod 600 "$MERGE_ANDROID_KEYSTORE"
+          test -n "$PROAPPIC_APP_ID"
+          test -n "$PROAPPIC_SDK_KEY"
           flutter build appbundle --release --dart-define=MERGE_TEST_ADS=false
           AAB=build/app/outputs/bundle/release/app-release.aab
           jarsigner -verify "$AAB"
