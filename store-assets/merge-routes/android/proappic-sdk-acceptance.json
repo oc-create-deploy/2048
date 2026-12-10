@@ -1,0 +1,29 @@
+{
+  "package": "com.gamedevplayable.ttte",
+  "installation_id": "11b1637d-7978-471c-a0e8-ba64b15bd122",
+  "installAcknowledged": true,
+  "eventQueueAcknowledged": true,
+  "identityStableAcrossRestart": true,
+  "transport": "real emulator HTTPS to https://api.proappic.com",
+  "playInstallReferrerVerified": false,
+  "limitation": "Sideloaded emulator is not a Play-distributed install; no non-organic/store claim.",
+  "source": "bec761384eadb3cfcd5f97b7c476bc6698fb650f",
+  "sdkSource": "f7acdb1d181f420c479160065313f8b01ab42e34",
+  "ciRun": 48496643883,
+  "liveBackendConfirmed": {
+    "installs": 1,
+    "events": 2,
+    "eventName": "app_open",
+    "status": "unmatched",
+    "click_id": null
+  },
+  "signedBuildRun": 48496639566,
+  "signedBundleSHA256": "525a6d6cd8e1337ca0752a9dd531b0ecfe5117aad2a2b6fdd1c032040c978dd5",
+  "bundletoolValid": true,
+  "sameExistingUploadCertificate": true,
+  "sdkConfigPresentInSignedBundle": true,
+  "minimumAndroidAPI": 24,
+  "targetAndroidAPI": 36,
+  "generalCI": 48496639303,
+  "rawArtifacts": "Inspected and removed; only signed AAB retained as distribution asset."
+}

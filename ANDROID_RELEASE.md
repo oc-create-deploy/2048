@@ -50,3 +50,15 @@ User supplied public support email contact@globalistallc.com. Recreated the expi
 
 ## Remaining declaration access check
 Live Android Publisher discovery exposes Data Safety CSV upload and Google-Group tester management, but not the ordinary privacy URL/ads/rating/target-audience Console forms. Checked browser profiles: managed sign-in remains rejected, user/chrome unconnected. Prepared console-fields.md and Android-specific Data Safety draft; public sample rejected400 for missing current account-creation field. No Data Safety save claimed; obtain current app CSV or signed-in browser. Internal release remains draft.
+
+## Proappic Android SDK candidate — 2026-12-10
+
+User authorized adding Proappic SDK and checking attribution; approved merge-routes.proappic.com permanent domain. Live Play API readback confirmed production and internal1.1.0(18) completed. New1.1.1(19) integrates the private pinned Android SDK through an app-lifetime Application owner, with durable SDK installs/app_open events and no new advertising identifiers. Public app repository does NOT contain the proprietary SDK source; CI retrieves the pinned private repo via a read-only deploy key. Admin/backend credentials are never shipped.
+
+Sourcebec761384eadb3cfcd5f97b7c476bc6698fb650f. GeneralCI48496639303, signed build48496639566 and actual emulator48496643883 all passed. Independently checked bundletool validation, signature, package/version, non-debuggable flag, Application class and expected app-scoped SDK resource values. Signed AAB is retained outside git in workspace releases/merge-routes/1.1.1-19. SHA256525a6d6cd8e1337ca0752a9dd531b0ecfe5117aad2a2b6fdd1c032040c978dd5,53318824bytes.
+
+Real Android emulator sent to live HTTPS: one unmatched install and two distinct app_open events; restart retained the same SDK installation identity. Backend rows and accepted-request counters independently matched the emulator receipt. Sideload delivery is NOT Google Play/referrer or non-organic attribution proof. There is no connected physical Android node. First SDK activation on an existing app is a measurement registration, not independent proof of a fresh app download.
+
+Play bundle19 uploaded, edit validated/committed, fresh-edit readback verified internal19draft plus existing internal18completed; production18/alpha/beta unchanged. API rejected changesNotSentForReview as unsupported; omitted only that parameter after rechecking the sole change was internal draft19 and retained ERROR_IF_IN_REVIEW. No rollout or tester distribution. Actual Play-referrer verification awaits authorized release and fresh Play install using the prepared validation campaign.
+
+Public privacy disclosure updated and verified390/1200px at https://merge-routes.pages.dev/privacy/. No iOS attribution/native release changes. Raw QA artifacts removed after inspection; compact receipts and PROAPPIC-STATUS.json retained.

@@ -1,0 +1,12 @@
+{
+  "package": "com.gamedevplayable.ttte",
+  "version": "1.1.1 (19)",
+  "bundleSHA256": "525a6d6cd8e1337ca0752a9dd531b0ecfe5117aad2a2b6fdd1c032040c978dd5",
+  "status": "draft",
+  "track": "internal",
+  "productionUnchanged": true,
+  "previousInternal18StillCompleted": true,
+  "inReviewGuard": "ERROR_IF_IN_REVIEW",
+  "unsupportedParameterOmitted": "changesNotSentForReview",
+  "testedPlayAttribution": false
+}

@@ -1,0 +1,79 @@
+{
+  "task": "Merge Routes Android Proappic integration",
+  "state": "SDK integration/build/live backend delivery verified; internal Play draft19 saved; real Play referrer test awaits authorized release and device install",
+  "package": "com.gamedevplayable.ttte",
+  "app_id": "G4-sAAukH-LgHBhyEUwP4sCXmeyW-yZS",
+  "account": "test-admin@attribution.test",
+  "tenant": "operator",
+  "domain": "merge-routes.proappic.com",
+  "campaign_id": "1GLRjeNphfO48QU9BoaPczORovc4L0nt",
+  "source": "bec761384eadb3cfcd5f97b7c476bc6698fb650f",
+  "sdk_source": "f7acdb1d181f420c479160065313f8b01ab42e34",
+  "new_version": "1.1.1 (19)",
+  "current_Play_production": "1.1.0 (18), completed",
+  "runs": {
+    "signed": {
+      "id": 48496639566,
+      "conclusion": "success"
+    },
+    "emulator": {
+      "id": 48496643883,
+      "conclusion": "success"
+    },
+    "general_CI": {
+      "id": 48496639303,
+      "conclusion": "success"
+    }
+  },
+  "failed_prior_runs": {
+    "signed": 48496130698,
+    "emulator": 48496232512,
+    "reason": "AGP9 custom resource generation disabled; fixed resValues=true"
+  },
+  "credentials": "Protected workspace .secrets/proappic-merge-routes.json and merge-routes-proappic-ci; GitHub secrets hold only app-scoped SDK config/read-only SDK checkout key. Never publish private SDK source in public2048 repo.",
+  "next": "Owner approval for internal-testing distribution, then genuine fresh Play install on a test device using https://merge-routes.proappic.com/l/1GLRjeNphfO48QU9BoaPczORovc4L0nt . No public rollout; current production and completed internal18 preserved. SDK requests are real but non-organic Play attribution has NOT been verified.",
+  "verifiedAt": "2026-12-10T07:49:35.213514+00:00",
+  "runtimeReceipt": {
+    "installation_id": "11b1637d-7978-471c-a0e8-ba64b15bd122",
+    "installs": 1,
+    "events": 2,
+    "eventName": "app_open",
+    "status": "unmatched",
+    "click_id": null,
+    "identityStableAcrossRestart": true
+  },
+  "signedBundle": {
+    "path": "../releases/merge-routes/1.1.1-19/merge-routes-1.1.1-19.aab",
+    "sha256": "525a6d6cd8e1337ca0752a9dd531b0ecfe5117aad2a2b6fdd1c032040c978dd5",
+    "bytes": 53318824,
+    "versionCode": 19,
+    "versionName": "1.1.1",
+    "package": "com.gamedevplayable.ttte",
+    "debuggable": false,
+    "minSdk": 24,
+    "targetSdk": 36,
+    "bundletoolValid": true,
+    "sameUploadCertificate": true,
+    "expectedSDKConfigPresent": true
+  },
+  "Play": {
+    "package": "com.gamedevplayable.ttte",
+    "version": "1.1.1 (19)",
+    "bundleSHA256": "525a6d6cd8e1337ca0752a9dd531b0ecfe5117aad2a2b6fdd1c032040c978dd5",
+    "status": "draft",
+    "track": "internal",
+    "productionUnchanged": true,
+    "previousInternal18StillCompleted": true,
+    "inReviewGuard": "ERROR_IF_IN_REVIEW",
+    "unsupportedParameterOmitted": "changesNotSentForReview",
+    "testedPlayAttribution": false
+  },
+  "privacy": {
+    "url": "https://merge-routes.pages.dev/privacy/",
+    "deployment": "fab18ddc.merge-routes.pages.dev",
+    "liveStatus": 200,
+    "mobileDesktopVisualChecked": true
+  },
+  "nodesAvailable": 0,
+  "artifacts": "Signed release AAB and compact receipts retained; raw downloaded QA artifacts/logs/screenshots/disposable bundletool removed."
+}
