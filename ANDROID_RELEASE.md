@@ -62,3 +62,7 @@ Real Android emulator sent to live HTTPS: one unmatched install and two distinct
 Play bundle19 uploaded, edit validated/committed, fresh-edit readback verified internal19draft plus existing internal18completed; production18/alpha/beta unchanged. API rejected changesNotSentForReview as unsupported; omitted only that parameter after rechecking the sole change was internal draft19 and retained ERROR_IF_IN_REVIEW. No rollout or tester distribution. Actual Play-referrer verification awaits authorized release and fresh Play install using the prepared validation campaign.
 
 Public privacy disclosure updated and verified390/1200px at https://merge-routes.pages.dev/privacy/. No iOS attribution/native release changes. Raw QA artifacts removed after inspection; compact receipts and PROAPPIC-STATUS.json retained.
+
+## Internal SDK test release authorized — 2026-12-10
+
+Alex replied Release to the explicit internal-testing proposal. Published existing verified bundle19 to internal track completed; fresh edit readback confirmed internal19completed, production18/alpha/beta unchanged and exact bundle hash retained. ERROR_IF_IN_REVIEW guard preserved. Existing internal18 was superseded by19, not a public rollout. Google Groups count0 does not establish Console email-list membership. Actual tester availability/Play propagation remains unverified. Tester opt-in and campaign link are in proappic-internal-release-receipt.json. Fresh genuine Play install/open still needed before claiming campaign attribution.

@@ -1,6 +1,6 @@
 {
   "task": "Merge Routes Android Proappic integration",
-  "state": "SDK integration/build/live backend delivery verified; internal Play draft19 saved; real Play referrer test awaits authorized release and device install",
+  "state": "Owner-authorized internal19 release completed and read back; real Play attribution awaits fresh tester install",
   "package": "com.gamedevplayable.ttte",
   "app_id": "G4-sAAukH-LgHBhyEUwP4sCXmeyW-yZS",
   "account": "test-admin@attribution.test",
@@ -31,7 +31,7 @@
     "reason": "AGP9 custom resource generation disabled; fixed resValues=true"
   },
   "credentials": "Protected workspace .secrets/proappic-merge-routes.json and merge-routes-proappic-ci; GitHub secrets hold only app-scoped SDK config/read-only SDK checkout key. Never publish private SDK source in public2048 repo.",
-  "next": "Owner approval for internal-testing distribution, then genuine fresh Play install on a test device using https://merge-routes.proappic.com/l/1GLRjeNphfO48QU9BoaPczORovc4L0nt . No public rollout; current production and completed internal18 preserved. SDK requests are real but non-organic Play attribution has NOT been verified.",
+  "next": "Owner/tester joins https://play.google.com/apps/testing/com.gamedevplayable.ttte , confirms1.1.1 availability, then fresh Play install/open via prepared campaign link. Production18 unchanged; no connected Android node; real Play attribution still unverified.",
   "verifiedAt": "2026-12-10T07:49:35.213514+00:00",
   "runtimeReceipt": {
     "installation_id": "11b1637d-7978-471c-a0e8-ba64b15bd122",
@@ -57,16 +57,22 @@
     "expectedSDKConfigPresent": true
   },
   "Play": {
+    "checkedAt": "2026-12-10T08:19:49.898440+00:00",
     "package": "com.gamedevplayable.ttte",
     "version": "1.1.1 (19)",
-    "bundleSHA256": "525a6d6cd8e1337ca0752a9dd531b0ecfe5117aad2a2b6fdd1c032040c978dd5",
-    "status": "draft",
     "track": "internal",
+    "status": "completed",
+    "productionVersion": 18,
     "productionUnchanged": true,
-    "previousInternal18StillCompleted": true,
+    "otherTracksUnchanged": true,
+    "bundleSHA256": "525a6d6cd8e1337ca0752a9dd531b0ecfe5117aad2a2b6fdd1c032040c978dd5",
     "inReviewGuard": "ERROR_IF_IN_REVIEW",
-    "unsupportedParameterOmitted": "changesNotSentForReview",
-    "testedPlayAttribution": false
+    "testerGroupCount": 0,
+    "optInUrl": "https://play.google.com/apps/testing/com.gamedevplayable.ttte",
+    "campaignUrl": "https://merge-routes.proappic.com/l/1GLRjeNphfO48QU9BoaPczORovc4L0nt",
+    "realPlayAttributionVerified": false,
+    "availability": "API release state confirmed; tester availability can require Play propagation and an eligible tester account.",
+    "testerEligibility": "API reports0 Google Groups; Console email-list membership and actual tester availability are not established by this API response."
   },
   "privacy": {
     "url": "https://merge-routes.pages.dev/privacy/",
